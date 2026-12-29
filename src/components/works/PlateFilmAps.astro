@@ -1,0 +1,920 @@
+---
+
+---
+
+<figure
+  class='plate-frame'
+  data-work-plate
+  data-active-mode='mother-roll'
+  aria-label='项目一交互图解：光学膜母卷联合排产、宽幅分切偶车归拢与扰动 V2 解耦边界'
+>
+  <div class='plate-head'>
+    <div class='plate-meta'>
+      <span class='plate-code'>PLATE 01</span>
+      <span class='plate-name'>光学膜全链路排程与解耦沙箱</span>
+    </div>
+    <div class='plate-tabs' role='tablist' aria-label='选择项目一视角'>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='true'
+        data-plate-tab='mother-roll'
+        data-plate-note='OR-Tools CP-SAT 联合优化厚度波浪、换滤硬窗与库存红线，打破旧串行瀑布流锁死，支持零脏库回退。'
+      >
+        ① 母卷 CP-SAT
+      </button>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='false'
+        data-plate-tab='slitting'
+        data-plate-note='列生成 + 多阶段 MIP 偶车归拢（叠加工艺回哺的 HiGHS 双引擎），86 委托大单守住 95.2% 得率且换刀 55 → 47–48 组。'
+      >
+        ② 宽幅分切归拢
+      </button>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='false'
+        data-plate-tab='disturbance'
+        data-plate-note='独立交付扰动 V2 内存沙箱：确立“母卷先动、分切异步、扰动不直调 ERP”解耦边界，支持 What-If 局部重排。'
+      >
+        ③ 扰动 V2 解耦
+      </button>
+    </div>
+  </div>
+
+  <div class='plate-stage'>
+    <!-- MODE 1: Mother-Roll CP-SAT Joint Scheduling -->
+    <div class='plate-view' data-plate-view='mother-roll'>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 310'
+        role='img'
+        aria-label='母卷 CP-SAT 双线排程与滚动库存水位联动图'
+      >
+        <defs>
+          <pattern id='p1-grid' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+          <pattern
+            id='p1-hatch'
+            width='8'
+            height='8'
+            patternUnits='userSpaceOnUse'
+            patternTransform='rotate(45)'
+          >
+            <line x1='0' y1='0' x2='0' y2='8' stroke='#b3741c' stroke-width='2' opacity='0.5'
+            ></line>
+          </pattern>
+        </defs>
+
+        <rect width='860' height='310' fill='#faf8f2'></rect>
+        <rect width='860' height='310' fill='url(#p1-grid)'></rect>
+
+        <!-- Top timeline axis -->
+        <text x='24' y='26' class='p-kicker' fill='#a03c22'>
+          CONTINUOUS CASTING · CP-SAT 联合规划（2,100+ 有向换型 × 换滤硬窗 × 库存水位）
+        </text>
+        <g class='p-axis' transform='translate(0, 42)'>
+          <line x1='102' y1='0' x2='832' y2='0' stroke='#c4b9ab' stroke-width='1'></line>
+          <text x='102' y='-5'>Day 01</text>
+          <text x='284' y='-5'>Day 08</text>
+          <text x='466' y='-5'>Day 15</text>
+          <text x='648' y='-5'>Day 22</text>
+          <text x='798' y='-5'>Day 30</text>
+        </g>
+
+        <!-- Line A track: thickness wave + fixed filter block -->
+        <text x='24' y='83' class='p-label'>拉膜线 A</text>
+        <text x='24' y='98' class='p-sub'>厚度波浪轮转</text>
+        <rect
+          x='102'
+          y='56'
+          width='730'
+          height='54'
+          fill='#f4efe5'
+          stroke='#c4b9ab'
+          stroke-width='1'></rect>
+
+        <!-- Thickness wave blocks (heights encode film thickness 125 -> 188 -> 250 -> 188 -> 125 μm) -->
+        <g class='p1-wave-blocks'>
+          <rect x='108' y='80' width='96' height='26' rx='1' fill='#2d5f6e' opacity='0.86'></rect>
+          <text x='156' y='97' text-anchor='middle' class='p-chip'>125μm · 基膜</text>
+
+          <rect x='208' y='71' width='112' height='35' rx='1' fill='#2d5f6e'></rect>
+          <text x='264' y='93' text-anchor='middle' class='p-chip'>188μm · 反射膜</text>
+
+          <!-- Filter Hard Window -->
+          <rect
+            x='324'
+            y='59'
+            width='66'
+            height='47'
+            rx='1'
+            fill='url(#p1-hatch)'
+            stroke='#b3741c'
+            stroke-width='1.4'></rect>
+          <text x='357' y='80' text-anchor='middle' class='p-warn-b'>换滤硬窗</text>
+          <text x='357' y='95' text-anchor='middle' class='p-warn-s'>白班整点</text>
+
+          <rect x='394' y='63' width='146' height='43' rx='1' fill='#a03c22'></rect>
+          <text x='467' y='83' text-anchor='middle' class='p-chip'>250μm · 厚膜峰值</text>
+          <text x='467' y='97' text-anchor='middle' class='p-chip-sub'>CP-SAT 平滑顺接</text>
+
+          <rect x='544' y='71' width='134' height='35' rx='1' fill='#2d5f6e'></rect>
+          <text x='611' y='93' text-anchor='middle' class='p-chip'>188μm · 回落段</text>
+
+          <rect x='682' y='80' width='144' height='26' rx='1' fill='#2d5f6e' opacity='0.86'></rect>
+          <text x='754' y='97' text-anchor='middle' class='p-chip'>125μm · 衔接下月</text>
+        </g>
+
+        <!-- Smooth wave curve overlay -->
+        <path
+          d='M 156 76 Q 264 62 357 60 T 467 59 Q 611 66 754 76'
+          fill='none'
+          stroke='#a03c22'
+          stroke-width='1.2'
+          stroke-dasharray='3 3'
+          opacity='0.75'></path>
+
+        <!-- Line B track: dynamic split & replenishment -->
+        <text x='24' y='146' class='p-label'>拉膜线 B</text>
+        <text x='24' y='161' class='p-sub'>动态拆分补足</text>
+        <rect
+          x='102'
+          y='122'
+          width='730'
+          height='50'
+          fill='#f4efe5'
+          stroke='#c4b9ab'
+          stroke-width='1'></rect>
+
+        <rect x='108' y='132' width='174' height='30' rx='1' fill='#4f5d5e' opacity='0.85'></rect>
+        <text x='195' y='151' text-anchor='middle' class='p-chip'>常规单 · 150μm</text>
+
+        <rect x='286' y='132' width='120' height='30' rx='1' fill='#a03c22' opacity='0.92'></rect>
+        <text x='346' y='151' text-anchor='middle' class='p-chip'>按需拆分 · 上段</text>
+
+        <rect x='410' y='132' width='138' height='30' rx='1' fill='#2f6b53'></rect>
+        <text x='479' y='151' text-anchor='middle' class='p-chip'>交期保供 · 紧急型号</text>
+
+        <rect x='552' y='132' width='118' height='30' rx='1' fill='#a03c22' opacity='0.92'></rect>
+        <text x='611' y='151' text-anchor='middle' class='p-chip'>按需拆分 · 下段</text>
+
+        <rect
+          x='674'
+          y='126'
+          width='52'
+          height='42'
+          rx='1'
+          fill='url(#p1-hatch)'
+          stroke='#b3741c'
+          stroke-width='1.3'></rect>
+        <text x='700' y='151' text-anchor='middle' class='p-warn-b'>换滤</text>
+
+        <rect x='730' y='132' width='96' height='30' rx='1' fill='#4f5d5e' opacity='0.85'></rect>
+        <text x='778' y='151' text-anchor='middle' class='p-chip'>安全库补足</text>
+
+        <!-- Live solver scanline across both casting lines -->
+        <line
+          x1='102'
+          y1='52'
+          x2='102'
+          y2='282'
+          stroke='#a03c22'
+          stroke-width='1.5'
+          class='p1-scanline'></line>
+
+        <!-- Rolling Inventory Days-of-Supply Band -->
+        <text x='24' y='212' class='p-label'>滚动库存</text>
+        <text x='24' y='227' class='p-sub'>BOM 水位约束</text>
+        <rect
+          x='102'
+          y='190'
+          width='730'
+          height='92'
+          fill='#faf8f2'
+          stroke='#c4b9ab'
+          stroke-width='1'></rect>
+
+        <!-- Upper & Lower Redlines -->
+        <line
+          x1='102'
+          y1='208'
+          x2='832'
+          y2='208'
+          stroke='#b3741c'
+          stroke-width='1'
+          stroke-dasharray='5 4'></line>
+        <text x='826' y='204' text-anchor='end' class='p-redline' fill='#b3741c'
+          >高库存上限红线</text
+        >
+
+        <line
+          x1='102'
+          y1='266'
+          x2='832'
+          y2='266'
+          stroke='#a03c22'
+          stroke-width='1'
+          stroke-dasharray='5 4'></line>
+        <text x='826' y='278' text-anchor='end' class='p-redline' fill='#a03c22'
+          >不断档安全底线</text
+        >
+
+        <!-- Safe corridor shading -->
+        <rect x='103' y='209' width='728' height='56' fill='#2f6b53' opacity='0.07'></rect>
+
+        <!-- Old waterfall curve (breaching both redlines) -->
+        <path
+          d='M 108 242 C 185 275, 255 278, 330 236 C 410 192, 495 194, 575 245 C 655 280, 740 272, 824 222'
+          fill='none'
+          stroke='#9e9589'
+          stroke-width='1.2'
+          stroke-dasharray='3 3'></path>
+        <text x='228' y='278' class='p-sub' fill='#7a7064'>旧串行流（易断档/爆仓）</text>
+
+        <!-- New CP-SAT controlled inventory wave strictly inside corridor -->
+        <path
+          d='M 108 244 C 190 256, 260 220, 345 232 C 425 244, 490 218, 575 236 C 655 252, 740 222, 824 234'
+          fill='none'
+          stroke='#2f6b53'
+          stroke-width='2.3'
+          class='p1-inv-curve'></path>
+        <circle cx='345' cy='232' r='3.5' fill='#2f6b53'></circle>
+        <circle cx='575' cy='236' r='3.5' fill='#2f6b53'></circle>
+        <text x='584' y='228' class='p-ok-label'>CP-SAT 稳态水位（0 违约 · 零脏库双引擎兜底）</text>
+
+        <!-- Footer legend -->
+        <text x='102' y='299' class='p-foot'>
+          + 22 类极端工况永久回归门禁 · 任意起点滚动重排委托保护 · 42 个月预测回测 WAPE 48.1% →
+          22.3%（参考面板）
+        </text>
+      </svg>
+    </div>
+
+    <!-- MODE 2: Slitting Even-Car Grouping (Column Generation + MIP + HiGHS V2) -->
+    <div class='plate-view' data-plate-view='slitting' hidden>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 310'
+        role='img'
+        aria-label='宽幅分切偶车归拢优化对比图：从 55 组零碎换刀压缩至 47 至 48 组并保持 95.2% 得率与零超产'
+      >
+        <defs>
+          <pattern id='p1-grid2' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+        </defs>
+
+        <rect width='860' height='310' fill='#faf8f2'></rect>
+        <rect width='860' height='310' fill='url(#p1-grid2)'></rect>
+
+        <text x='24' y='26' class='p-kicker' fill='#a03c22'>
+          WIDE-WEB SLITTING · 列生成 + 多阶段 MIP 偶车归拢（叠加工艺回哺 HiGHS 双引擎）
+        </text>
+
+        <!-- BEFORE panel -->
+        <rect
+          x='24'
+          y='44'
+          width='384'
+          height='216'
+          fill='#f4efe5'
+          stroke='#c4b9ab'
+          stroke-width='1'></rect>
+        <text x='38' y='66' class='p-label'>优化前 · 单纯追得率</text>
+        <text x='392' y='66' text-anchor='end' class='p-warn-b'>换刀爆炸 · 55 组</text>
+
+        <!-- 5 fragmented roll patterns with frequent red knife-change dashes -->
+        <g transform='translate(38, 82)'>
+          <text x='0' y='13' class='p-mono-s'>刀型 #1</text>
+          <rect x='54' y='0' width='86' height='20' fill='#2d5f6e' opacity='0.8'></rect>
+          <rect x='142' y='0' width='64' height='20' fill='#4f5d5e' opacity='0.8'></rect>
+          <rect x='208' y='0' width='94' height='20' fill='#b3741c' opacity='0.78'></rect>
+          <rect
+            x='304'
+            y='0'
+            width='24'
+            height='20'
+            fill='#d9cfc0'
+            stroke='#b3741c'
+            stroke-dasharray='2 2'></rect>
+          <text x='336' y='14' class='p-mono-s'>×1车</text>
+
+          <line
+            x1='54'
+            y1='27'
+            x2='328'
+            y2='27'
+            stroke='#a03c22'
+            stroke-width='1'
+            stroke-dasharray='3 3'
+            class='p1-knife-pulse'></line>
+
+          <text x='0' y='46' class='p-mono-s'>刀型 #2</text>
+          <rect x='54' y='33' width='62' height='20' fill='#4f5d5e' opacity='0.8'></rect>
+          <rect x='118' y='33' width='112' height='20' fill='#2d5f6e' opacity='0.8'></rect>
+          <rect x='232' y='33' width='78' height='20' fill='#7b6e61' opacity='0.8'></rect>
+          <rect
+            x='312'
+            y='33'
+            width='16'
+            height='20'
+            fill='#d9cfc0'
+            stroke='#b3741c'
+            stroke-dasharray='2 2'></rect>
+          <text x='336' y='47' class='p-mono-s'>×1车</text>
+
+          <line
+            x1='54'
+            y1='60'
+            x2='328'
+            y2='60'
+            stroke='#a03c22'
+            stroke-width='1'
+            stroke-dasharray='3 3'
+            class='p1-knife-pulse'></line>
+
+          <text x='0' y='79' class='p-mono-s'>刀型 #3</text>
+          <rect x='54' y='66' width='120' height='20' fill='#b3741c' opacity='0.78'></rect>
+          <rect x='176' y='66' width='56' height='20' fill='#2d5f6e' opacity='0.8'></rect>
+          <rect x='234' y='66' width='70' height='20' fill='#4f5d5e' opacity='0.8'></rect>
+          <rect
+            x='306'
+            y='66'
+            width='22'
+            height='20'
+            fill='#d9cfc0'
+            stroke='#b3741c'
+            stroke-dasharray='2 2'></rect>
+          <text x='336' y='80' class='p-mono-s'>×1车</text>
+
+          <line
+            x1='54'
+            y1='93'
+            x2='328'
+            y2='93'
+            stroke='#a03c22'
+            stroke-width='1'
+            stroke-dasharray='3 3'
+            class='p1-knife-pulse'></line>
+
+          <text x='0' y='112' class='p-mono-s'>刀型 #4</text>
+          <rect x='54' y='99' width='76' height='20' fill='#7b6e61' opacity='0.8'></rect>
+          <rect x='132' y='99' width='88' height='20' fill='#2d5f6e' opacity='0.8'></rect>
+          <rect x='222' y='99' width='88' height='20' fill='#b3741c' opacity='0.78'></rect>
+          <rect
+            x='312'
+            y='99'
+            width='16'
+            height='20'
+            fill='#d9cfc0'
+            stroke='#b3741c'
+            stroke-dasharray='2 2'></rect>
+          <text x='336' y='113' class='p-mono-s'>×1车</text>
+        </g>
+
+        <text x='38' y='244' class='p-sub'>
+          同宽异单不可混拼 → 频繁单车切刀、人工反复调刀停机
+        </text>
+
+        <!-- Center transformation arrow -->
+        <g transform='translate(414, 146)'>
+          <path d='M 0 0 L 28 0' stroke='#a03c22' stroke-width='2'></path>
+          <path d='M 22 -5 L 32 0 L 22 5 z' fill='#a03c22'></path>
+        </g>
+
+        <!-- AFTER panel -->
+        <rect
+          x='452'
+          y='44'
+          width='384'
+          height='216'
+          fill='#faf8f2'
+          stroke='#a03c22'
+          stroke-width='1.5'></rect>
+        <text x='466' y='66' class='p-label' fill='#a03c22'>优化后 · 偶车归拢 + HiGHS 双引擎</text>
+        <text x='822' y='66' text-anchor='end' class='p-ok-label'>47–48 组 · 0 超产</text>
+
+        <!-- Grouped symmetric even-car patterns -->
+        <g transform='translate(466, 84)' class='p1-grouped-lanes'>
+          <!-- Group A: x4 cars continuous -->
+          <rect
+            x='0'
+            y='-4'
+            width='354'
+            height='56'
+            rx='2'
+            fill='#2f6b53'
+            opacity='0.08'
+            stroke='#2f6b53'
+            stroke-width='1'></rect>
+          <text x='8' y='13' class='p-ok-label'>归拢刀组 A（偶车连切 ×4 车 · 免换刀）</text>
+          <rect x='8' y='21' width='108' height='22' fill='#2d5f6e'></rect>
+          <rect x='118' y='21' width='108' height='22' fill='#2d5f6e'></rect>
+          <rect x='228' y='21' width='108' height='22' fill='#a03c22'></rect>
+          <rect x='338' y='21' width='10' height='22' fill='#e5ddd0'></rect>
+          <text x='62' y='36' text-anchor='middle' class='p-chip'>单 A · 920mm</text>
+          <text x='172' y='36' text-anchor='middle' class='p-chip'>单 A · 920mm</text>
+          <text x='282' y='36' text-anchor='middle' class='p-chip'>单 B · 910mm</text>
+
+          <!-- Group B: x2 cars continuous -->
+          <rect
+            x='0'
+            y='64'
+            width='354'
+            height='56'
+            rx='2'
+            fill='#a03c22'
+            opacity='0.07'
+            stroke='#a03c22'
+            stroke-width='1'></rect>
+          <text x='8' y='81' class='p-kicker' fill='#a03c22'
+            >归拢刀组 B（对称偶车 ×2 车 · 幅宽自动探测）</text
+          >
+          <rect x='8' y='89' width='164' height='22' fill='#a03c22'></rect>
+          <rect x='174' y='89' width='164' height='22' fill='#2f6b53'></rect>
+          <rect x='340' y='89' width='8' height='22' fill='#e5ddd0'></rect>
+          <text x='90' y='104' text-anchor='middle' class='p-chip'>单 C · 1380mm</text>
+          <text x='256' y='104' text-anchor='middle' class='p-chip'>单 D · 1380mm</text>
+        </g>
+
+        <text x='466' y='230' class='p-label'
+          >真实大单（86 委托 / 462 卷）：得率 95.2% · 0 超产</text
+        >
+        <text x='466' y='248' class='p-ok-label'>
+          换刀 55 → 47–48 组（追平人工 · 百单稳降 9–11 组）
+        </text>
+
+        <!-- Bottom bar -->
+        <text x='24' y='289' class='p-foot'>
+          闭环回哺：原自研列生成 + 多阶段 MIP 攻克偶车归拢，后将 CutPlan 1D 2.0 HiGHS
+          双引擎与幅宽自动探测反向升级回哺生产。
+        </text>
+      </svg>
+    </div>
+
+    <!-- MODE 3: Disturbance Workbench V2 Decoupling -->
+    <div class='plate-view' data-plate-view='disturbance' hidden>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 310'
+        role='img'
+        aria-label='母卷扰动 V2 解耦边界图：内存沙箱 What-If 多方案对比、不直调 ERP 硬闸门与确认后母卷先动分切异步写回'
+      >
+        <defs>
+          <pattern id='p1-grid3' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+          <marker
+            id='p1-arr'
+            viewBox='0 0 10 10'
+            refX='8.5'
+            refY='5'
+            markerWidth='6'
+            markerHeight='6'
+            orient='auto'
+          >
+            <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#192224'></path>
+          </marker>
+          <marker
+            id='p1-arr-rust'
+            viewBox='0 0 10 10'
+            refX='8.5'
+            refY='5'
+            markerWidth='6'
+            markerHeight='6'
+            orient='auto'
+          >
+            <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#a03c22'></path>
+          </marker>
+        </defs>
+
+        <rect width='860' height='310' fill='#faf8f2'></rect>
+        <rect width='860' height='310' fill='url(#p1-grid3)'></rect>
+
+        <text x='24' y='26' class='p-kicker' fill='#a03c22'>
+          DISTURBANCE WORKBENCH V2 · 内存沙箱局部 CP-SAT × “母卷先动 · 分切异步 · 不直调 ERP”
+        </text>
+
+        <!-- Event trigger -->
+        <rect
+          x='24'
+          y='112'
+          width='118'
+          height='74'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#b3741c'
+          stroke-width='1.5'></rect>
+        <rect x='24' y='112' width='118' height='20' fill='#b3741c'></rect>
+        <text x='83' y='126' text-anchor='middle' class='p-chip'>临场扰动事件</text>
+        <text x='83' y='152' text-anchor='middle' class='p-label'>急单插单</text>
+        <text x='83' y='170' text-anchor='middle' class='p-sub'>产线异常 / 改量</text>
+
+        <path
+          d='M 142 149 L 176 149'
+          stroke='#a03c22'
+          stroke-width='1.6'
+          marker-end='url(#p1-arr-rust)'></path>
+
+        <!-- Left Sandbox Zone -->
+        <rect
+          x='180'
+          y='48'
+          width='316'
+          height='212'
+          rx='2'
+          fill='#f4efe5'
+          stroke='#2d5f6e'
+          stroke-width='1.4'></rect>
+        <text x='194' y='69' class='p-kicker' fill='#2d5f6e'
+          >内存沙箱 V2（并发草稿隔离 · 零脏库）</text
+        >
+
+        <!-- Local CP-SAT -->
+        <rect
+          x='196'
+          y='82'
+          width='124'
+          height='56'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#2d5f6e'
+          stroke-width='1.2'></rect>
+        <text x='258' y='104' text-anchor='middle' class='p-label'>局部 CP-SAT</text>
+        <text x='258' y='122' text-anchor='middle' class='p-sub'>急单 / 异常重排</text>
+
+        <!-- What-If 3 branches -->
+        <path d='M 320 110 L 350 96' stroke='#2d5f6e' stroke-width='1.2'></path>
+        <path d='M 320 110 L 350 144' stroke='#a03c22' stroke-width='1.8'></path>
+        <path d='M 320 110 L 350 192' stroke='#2d5f6e' stroke-width='1.2'></path>
+
+        <rect x='352' y='80' width='128' height='32' rx='2' fill='#faf8f2' stroke='#c4b9ab'></rect>
+        <text x='416' y='100' text-anchor='middle' class='p-sub'>What-If A · 换型 +6h</text>
+
+        <rect
+          x='352'
+          y='128'
+          width='128'
+          height='34'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#a03c22'
+          stroke-width='1.6'
+          class='p1-selected-branch'></rect>
+        <text x='416' y='149' text-anchor='middle' class='p-label' fill='#a03c22'
+          >What-If B · 最优采纳</text
+        >
+
+        <rect x='352' y='176' width='128' height='32' rx='2' fill='#faf8f2' stroke='#c4b9ab'></rect>
+        <text x='416' y='196' text-anchor='middle' class='p-sub'>What-If C · 触碰红线</text>
+
+        <text x='196' y='244' class='p-sub'>双视图实时联动 · 100% 在内存预演、不污染生产表</text>
+
+        <!-- Hard Decoupling Boundary Wall -->
+        <line
+          x1='526'
+          y1='46'
+          x2='526'
+          y2='264'
+          stroke='#a03c22'
+          stroke-width='2'
+          stroke-dasharray='6 4'></line>
+        <rect x='498' y='46' width='56' height='20' rx='2' fill='#a03c22'></rect>
+        <text x='526' y='60' text-anchor='middle' class='p-chip'>确认闸门</text>
+        <text x='526' y='278' text-anchor='middle' class='p-kicker' fill='#a03c22'>
+          硬边界：扰动不直调 ERP
+        </text>
+
+        <!-- Flow through gate -->
+        <path
+          d='M 480 145 L 574 145'
+          stroke='#a03c22'
+          stroke-width='1.8'
+          marker-end='url(#p1-arr-rust)'></path>
+        <circle r='3.5' fill='#a03c22' class='p1-gate-dot'>
+          <animateMotion dur='2.6s' repeatCount='indefinite' path='M 480 145 L 574 145'
+          ></animateMotion>
+        </circle>
+
+        <!-- Right Production Commit Pipeline -->
+        <g transform='translate(578, 66)'>
+          <rect
+            x='0'
+            y='0'
+            width='256'
+            height='54'
+            rx='2'
+            fill='#faf8f2'
+            stroke='#2f6b53'
+            stroke-width='1.5'></rect>
+          <rect x='0' y='0' width='5' height='54' fill='#2f6b53'></rect>
+          <text x='16' y='22' class='p-label' fill='#2f6b53'>Step 1 · 母卷先动（幂等落库）</text>
+          <text x='16' y='41' class='p-sub'>快照留痕 + 基线 Diff / Rebase 防并发覆盖</text>
+
+          <path d='M 128 54 L 128 74' stroke='#192224' stroke-width='1.4' marker-end='url(#p1-arr)'
+          ></path>
+
+          <rect
+            x='0'
+            y='78'
+            width='256'
+            height='54'
+            rx='2'
+            fill='#faf8f2'
+            stroke='#2d5f6e'
+            stroke-width='1.4'></rect>
+          <rect x='0' y='78' width='5' height='54' fill='#2d5f6e'></rect>
+          <text x='16' y='100' class='p-label'>Step 2 · 分切异步局部重搭</text>
+          <text x='16' y='119' class='p-sub'>双表事务锁，仅重算受影响母卷分组</text>
+
+          <path
+            d='M 128 132 L 128 152'
+            stroke='#192224'
+            stroke-width='1.4'
+            marker-end='url(#p1-arr)'></path>
+
+          <rect
+            x='0'
+            y='156'
+            width='256'
+            height='44'
+            rx='2'
+            fill='#f4efe5'
+            stroke='#c4b9ab'
+            stroke-width='1.2'></rect>
+          <text x='16' y='182' class='p-sub'>Step 3 · SAP / MES 异步节拍回执写回</text>
+        </g>
+
+        <text x='24' y='298' class='p-foot'>
+          我的贡献：独立端到端交付扰动 V2 双视图工作台，彻底解除“计划员调一次排程就被 ERP
+          接口卡死”的现场痛点。
+        </text>
+      </svg>
+    </div>
+  </div>
+
+  <figcaption class='plate-foot'>
+    <span class='plate-dot' aria-hidden='true'></span>
+    <span data-plate-caption>
+      OR-Tools CP-SAT 联合优化厚度波浪、换滤硬窗与库存红线，打破旧串行瀑布流锁死，支持零脏库回退。
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .plate-frame {
+    margin: 0;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+  }
+  .plate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid hsl(var(--border) / 0.8);
+    background: hsl(var(--muted) / 0.42);
+  }
+  .plate-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+  .plate-code {
+    font-family: var(--mono-font);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: hsl(var(--primary));
+  }
+  .plate-name {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+  .plate-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .plate-tabs button {
+    padding: 0.28rem 0.62rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 2px;
+    background: hsl(var(--card));
+    color: hsl(var(--muted-foreground));
+    font-family: var(--body-font);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+  .plate-tabs button:hover {
+    color: hsl(var(--foreground));
+    border-color: hsl(var(--foreground));
+  }
+  .plate-tabs button[aria-selected='true'] {
+    background: hsl(var(--foreground));
+    border-color: hsl(var(--foreground));
+    color: hsl(var(--card));
+  }
+  .plate-stage {
+    overflow-x: auto;
+    padding: 0.25rem;
+  }
+  .plate-svg {
+    display: block;
+    width: 100%;
+    min-width: 650px;
+    height: auto;
+  }
+  .plate-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid hsl(var(--border) / 0.75);
+    background: hsl(var(--muted) / 0.25);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: hsl(var(--muted-foreground));
+  }
+  .plate-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: hsl(var(--primary));
+  }
+
+  /* SVG Typography */
+  .p-kicker {
+    font-family: var(--mono-font);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .p-axis text {
+    fill: #4f5d5e;
+    font-family: var(--mono-font);
+    font-size: 10px;
+  }
+  .p-label {
+    fill: #192224;
+    font-family: var(--body-font);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .p-sub {
+    fill: #4f5d5e;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+  }
+  .p-chip {
+    fill: #faf8f2;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+  .p-chip-sub {
+    fill: #f4efe5;
+    font-family: var(--mono-font);
+    font-size: 9px;
+    opacity: 0.9;
+  }
+  .p-warn-b {
+    fill: #8c5812;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .p-warn-s {
+    fill: #8c5812;
+    font-family: var(--mono-font);
+    font-size: 9px;
+  }
+  .p-redline {
+    font-family: var(--body-font);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .p-ok-label {
+    fill: #2f6b53;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .p-mono-s {
+    fill: #4f5d5e;
+    font-family: var(--mono-font);
+    font-size: 10px;
+  }
+  .p-foot {
+    fill: #4f5d5e;
+    font-family: var(--body-font);
+    font-size: 10px;
+  }
+
+  /* Plate 01 Motion */
+  @keyframes p1-scan {
+    0% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+    8% {
+      opacity: 0.85;
+    }
+    90% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateX(726px);
+      opacity: 0;
+    }
+  }
+  @keyframes p1-draw {
+    0% {
+      stroke-dashoffset: 840;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes p1-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes p1-select {
+    0%,
+    100% {
+      stroke-width: 1.5;
+    }
+    50% {
+      stroke-width: 2.5;
+    }
+  }
+
+  .p1-scanline {
+    animation: p1-scan 7.5s linear infinite;
+  }
+  .p1-inv-curve {
+    stroke-dasharray: 840;
+    animation: p1-draw 2.2s ease-out both;
+  }
+  .p1-knife-pulse {
+    animation: p1-pulse 1.9s ease-in-out infinite;
+  }
+  .p1-selected-branch {
+    animation: p1-select 2.2s ease-in-out infinite;
+  }
+
+  .plate-frame[data-in-view='false'] .p1-scanline,
+  .plate-frame[data-in-view='false'] .p1-knife-pulse,
+  .plate-frame[data-in-view='false'] .p1-selected-branch {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .p1-scanline,
+    .p1-inv-curve,
+    .p1-knife-pulse,
+    .p1-selected-branch {
+      animation: none;
+    }
+    .p1-scanline,
+    .p1-gate-dot {
+      display: none;
+    }
+    .p1-inv-curve {
+      stroke-dasharray: none;
+    }
+  }
+</style>

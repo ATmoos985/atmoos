@@ -1,37 +1,468 @@
 ---
+import { coreProjects, sideWorks } from '@/data/works'
+
 import PageLayout from '@/layouts/BaseLayout.astro'
+import LineageMap from '@/components/works/LineageMap.astro'
+import PlateCutPlan from '@/components/works/PlateCutPlan.astro'
+import PlateFilmAps from '@/components/works/PlateFilmAps.astro'
+import PlateSolverPlat from '@/components/works/PlateSolverPlat.astro'
+import PlateTimefoldBz from '@/components/works/PlateTimefoldBz.astro'
+
 export const prerender = true
-const projects = [
-  { name: '双鹿电池 APS', category: 'APS 项目', url: undefined, description: undefined },
-  { name: '长阳科技 APS', category: 'APS 项目', url: undefined, description: undefined },
-  { name: 'Atmoos 个人网站', category: 'Astro · 开源', url: 'https://github.com/ATmoos985/atmoos', description: '整理与发布个人博客、教程和作品。' }
-]
 ---
-<PageLayout meta={{ title: '作品', description: 'TSA 的项目与作品。' }}>
+
+<PageLayout
+  meta={{
+    title: '项目',
+    description:
+      'TSA 的四个核心工业优化与求解器项目：功能性薄膜全链路 APS、CutPlan 智能排样、标准 APS 与自主内核 timefold-solver-bz、Solver-Plat 多求解器编排平台。'
+  }}
+>
   <main id='main-content' class='works-page'>
-    <header class='works-head'><p>SELECTED WORKS</p><h1>作品</h1><span>项目与实践记录</span></header>
-    <div class='works-list'>
-      {projects.map((project, index) => <article class='work'>
-        <span class='work-number'>{String(index + 1).padStart(2, '0')}</span>
-        <div><p class='category'>{project.category}</p><h2>{project.name}</h2>{project.description && <p class='description'>{project.description}</p>}</div>
-        <div class='work-link'>{project.url ? <a href={project.url} target='_blank' rel='noreferrer'>查看源码 ↗</a> : <span>链接待补充</span>}</div>
-      </article>)}
+    <header class='works-head'>
+      <div class='works-head-main'>
+        <p class='eyebrow'>SELECTED PROJECTS · 2024–2026</p>
+        <h1 class='editorial-title'>项目</h1>
+        <p class='works-lead'>
+          按真实业务因果演进整理的四个核心工业优化项目：图解与动效直观拆解系统机制和个人贡献，文字仅作背景与口径说明。
+        </p>
+      </div>
+      <nav class='works-quicknav' aria-label='核心项目快速跳转'>
+        {
+          coreProjects.map((project) => (
+            <a href={`#${project.id}`}>
+              <span>{project.number}</span>
+              <strong>{project.shortTitle}</strong>
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+
+    <LineageMap />
+
+    <div class='works-stream'>
+      {
+        coreProjects.map((project) => (
+          <article id={project.id} class='work-entry'>
+            <header class='work-header'>
+              <div class='work-title-group'>
+                <div class='work-meta-row'>
+                  <span class='work-num'>{project.number}</span>
+                  <span class='work-domain'>{project.domain}</span>
+                  <span class='work-sep' aria-hidden='true'>
+                    ·
+                  </span>
+                  <span class='work-role'>{project.role}</span>
+                  <span class='work-period'>{project.period}</span>
+                </div>
+                <h2 class='editorial-title'>{project.title}</h2>
+                <p class='work-intro'>{project.intro}</p>
+              </div>
+
+              <dl class='work-kpis' aria-label='核心量化成果'>
+                {project.metrics.map((metric) => (
+                  <div class='kpi-item'>
+                    <dt>{metric.label}</dt>
+                    <dd class='kpi-value'>{metric.value}</dd>
+                    <dd class='kpi-detail'>{metric.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            </header>
+
+            <div class='work-plate'>
+              {project.id === 'film-aps' && <PlateFilmAps />}
+              {project.id === 'cutplan' && <PlateCutPlan />}
+              {project.id === 'timefold-bz' && <PlateTimefoldBz />}
+              {project.id === 'solver-plat' && <PlateSolverPlat />}
+            </div>
+
+            <div class='work-captions'>
+              {project.captions.map((caption) => (
+                <section class='caption-col'>
+                  <p class='caption-tag'>{caption.tag}</p>
+                  <h3>{caption.title}</h3>
+                  <p>{caption.body}</p>
+                </section>
+              ))}
+            </div>
+
+            <footer class='work-footer'>
+              <ul class='work-stack' aria-label='核心技术栈'>
+                {project.stack.map((tech) => (
+                  <li>{tech}</li>
+                ))}
+              </ul>
+              <p class='work-boundary'>{project.boundary}</p>
+            </footer>
+          </article>
+        ))
+      }
     </div>
+
+    <section class='side-section' aria-labelledby='side-works-title'>
+      <header class='side-head'>
+        <p class='eyebrow'>ENGINEERING &amp; OPEN SOURCE</p>
+        <h2 id='side-works-title' class='editorial-title'>AI 研发工作流与开源项目</h2>
+      </header>
+      <div class='side-grid'>
+        {
+          sideWorks.map((item) => (
+            <article id={item.id} class='side-card'>
+              <div class='side-card-top'>
+                <span class='side-category'>{item.category}</span>
+                <span class='side-period'>{item.period}</span>
+              </div>
+              <h3>
+                {item.url ? (
+                  <a href={item.url} target='_blank' rel='noreferrer'>
+                    {item.title} <span aria-hidden='true'>↗</span>
+                  </a>
+                ) : (
+                  item.title
+                )}
+              </h3>
+              <p class='side-summary'>{item.summary}</p>
+              <ul class='side-points'>
+                {item.highlights.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+              {item.url && (
+                <a class='side-link text-link' href={item.url} target='_blank' rel='noreferrer'>
+                  {item.urlLabel ?? '查看源码'} ↗
+                </a>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </section>
   </main>
 </PageLayout>
+
+<script>
+  import '../../scripts/works-plates'
+</script>
+
 <style>
-  .works-page { padding: 1.75rem 0 2.5rem; width: 100%; }
-  .works-head { padding-bottom: 1.5rem; border-bottom: 1px solid hsl(var(--border)); }
-  .works-head p { margin: 0 0 .5rem; font-family: var(--mono-font); font-size: .7rem; letter-spacing: .12em; color: hsl(var(--primary)); }
-  .works-head h1 { margin: 0 0 .5rem; font-size: 1.8rem; font-weight: 500; }
-  .works-head > span, .description { color: hsl(var(--muted-foreground)); font-size: .9rem; font-weight: 400; line-height: 1.8; }
-  .work { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 1.6rem 0; border-bottom: 1px solid hsl(var(--border) / .5); }
-  .work-number { align-self: start; padding-top: .2rem; font-family: var(--mono-font); font-size: .75rem; color: hsl(var(--muted-foreground)); }
-  .category { margin: 0 0 .4rem; font-size: .72rem; color: hsl(var(--primary)); }
-  h2 { margin: 0; font-size: 1.15rem; font-weight: 500; }
-  .description { margin: .5rem 0 0; }
-  .work-link { font-size: .8rem; }
-  .work-link > span { color: hsl(var(--muted-foreground)); }
-  .work-link a { border-bottom: 1px solid hsl(var(--border)); padding-bottom: .2rem; }
-  @media(max-width: 640px) { .work { grid-template-columns: 2rem minmax(0, 1fr); gap: .75rem; } .work-link { grid-column: 2; } }
+  .works-page {
+    width: 100%;
+    padding: 1.75rem 0 3rem;
+  }
+
+  /* Header */
+  .works-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem 2rem;
+    align-items: end;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .works-head h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.2vw, 2.15rem);
+    line-height: 1.2;
+  }
+  .works-lead {
+    margin: 0.7rem 0 0;
+    max-width: 44rem;
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: hsl(var(--muted-foreground));
+  }
+  .works-quicknav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(10.5rem, auto));
+    gap: 0.45rem 0.9rem;
+  }
+  .works-quicknav a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid hsl(var(--border) / 0.75);
+    background: hsl(var(--card) / 0.75);
+    font-size: 0.76rem;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+  .works-quicknav a:hover {
+    border-color: hsl(var(--primary));
+    background: hsl(var(--card));
+  }
+  .works-quicknav span {
+    font-family: var(--mono-font);
+    font-size: 0.68rem;
+    color: hsl(var(--primary));
+  }
+  .works-quicknav strong {
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+
+  /* Core Project Monograph Entries */
+  .works-stream {
+    display: grid;
+    gap: 3.2rem;
+  }
+  .work-entry {
+    scroll-margin-top: 1.5rem;
+    padding-bottom: 2.8rem;
+    border-bottom: 1px solid hsl(var(--border) / 0.8);
+  }
+  .work-entry:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .work-header {
+    display: grid;
+    gap: 1.15rem;
+    margin-bottom: 1.15rem;
+  }
+  .work-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.65rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.74rem;
+  }
+  .work-num {
+    font-family: var(--mono-font);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: hsl(var(--primary));
+  }
+  .work-domain {
+    color: hsl(var(--primary));
+    font-weight: 500;
+  }
+  .work-sep {
+    color: hsl(var(--border));
+  }
+  .work-role {
+    color: hsl(var(--foreground));
+    font-weight: 500;
+  }
+  .work-period {
+    margin-left: auto;
+    font-family: var(--mono-font);
+    font-size: 0.72rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .work-header h2 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.52rem);
+    line-height: 1.35;
+    color: hsl(var(--foreground));
+  }
+  .work-intro {
+    margin: 0.55rem 0 0;
+    max-width: 54rem;
+    font-size: 0.875rem;
+    line-height: 1.78;
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* KPI Hairline Stamps */
+  .work-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .kpi-item {
+    padding: 0.65rem 0.85rem;
+    border: 1px solid hsl(var(--border) / 0.85);
+    border-left: 2.5px solid hsl(var(--primary));
+    background: hsl(var(--card) / 0.82);
+  }
+  .kpi-item dt {
+    font-size: 0.7rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .kpi-value {
+    margin: 0.22rem 0 0.14rem;
+    font-family: var(--mono-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+  .kpi-detail {
+    margin: 0;
+    font-size: 0.71rem;
+    line-height: 1.45;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .work-plate {
+    margin: 0;
+  }
+
+  /* Quiet 3-Column Supporting Captions */
+  .work-captions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px dashed hsl(var(--border) / 0.85);
+  }
+  .caption-tag {
+    margin: 0 0 0.25rem;
+    font-family: var(--mono-font);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    color: hsl(var(--primary));
+  }
+  .caption-col h3 {
+    margin: 0 0 0.35rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+  .caption-col p:last-child {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.72;
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Tech Stack & Honest Boundary Bar */
+  .work-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.25rem;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid hsl(var(--border) / 0.5);
+  }
+  .work-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .work-stack li {
+    padding: 0.14rem 0.45rem;
+    border: 1px solid hsl(var(--border) / 0.8);
+    background: hsl(var(--muted) / 0.42);
+    font-family: var(--mono-font);
+    font-size: 0.68rem;
+    color: hsl(var(--foreground));
+  }
+  .work-boundary {
+    margin: 0;
+    font-size: 0.72rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Secondary Engineering & Open Source Band */
+  .side-section {
+    margin-top: 3.4rem;
+    padding-top: 2rem;
+    border-top: 1px solid hsl(var(--border));
+  }
+  .side-head h2 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+  .side-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.2rem;
+  }
+  .side-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.15rem 1.2rem;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.85);
+  }
+  .side-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+  .side-category {
+    font-family: var(--mono-font);
+    font-size: 0.68rem;
+    color: hsl(var(--primary));
+  }
+  .side-period {
+    font-family: var(--mono-font);
+    font-size: 0.68rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .side-card h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .side-summary {
+    margin: 0.5rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.72;
+    color: hsl(var(--muted-foreground));
+  }
+  .side-points {
+    margin: 0.65rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: hsl(var(--muted-foreground));
+  }
+  .side-link {
+    margin-top: 0.85rem;
+    align-self: flex-start;
+    font-size: 0.76rem;
+  }
+
+  @media (max-width: 960px) {
+    .works-head {
+      grid-template-columns: 1fr;
+    }
+    .works-quicknav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .work-kpis,
+    .work-captions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .side-grid {
+      grid-template-columns: 1fr;
+    }
+    .works-quicknav {
+      grid-template-columns: 1fr;
+    }
+    .work-period {
+      margin-left: 0;
+    }
+  }
+
+  @media print {
+    .works-quicknav {
+      display: none;
+    }
+    .work-entry {
+      break-inside: avoid;
+    }
+  }
 </style>

@@ -1,0 +1,280 @@
+---
+
+---
+
+<section class='lineage-shell' aria-label='四个核心项目的演进因果图谱' data-work-plate>
+  <div class='lineage-bar'>
+    <span class='lineage-kicker'>EVOLUTION ATLAS · 因果演进脉络</span>
+    <span class='lineage-hint'>点击节点直达对应工程图版</span>
+  </div>
+
+  <div class='lineage-canvas'>
+    <svg
+      class='lineage-svg'
+      viewBox='0 0 880 206'
+      role='img'
+      aria-label='项目演进因果关系：长阳光学膜全链路 APS 延伸出跨行业排样产品 CutPlan 并反向回哺；标准 APS 离散引擎受限于社区版瓶颈衍生自主内核 timefold-solver-bz，进一步升级为多求解器编排平台 Solver-Plat'
+    >
+      <defs>
+        <pattern id='lineage-grid' width='20' height='20' patternUnits='userSpaceOnUse'>
+          <path d='M 20 0 L 0 0 0 20' fill='none' stroke='#d9cfc0' stroke-width='0.6' opacity='0.55'
+          ></path>
+        </pattern>
+        <marker
+          id='arrow-ink'
+          viewBox='0 0 10 10'
+          refX='8.5'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#192224'></path>
+        </marker>
+        <marker
+          id='arrow-rust'
+          viewBox='0 0 10 10'
+          refX='8.5'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#a03c22'></path>
+        </marker>
+        <marker
+          id='arrow-teal'
+          viewBox='0 0 10 10'
+          refX='8.5'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#2d5f6e'></path>
+        </marker>
+      </defs>
+
+      <rect x='0' y='0' width='880' height='206' fill='#faf8f2'></rect>
+      <rect x='0' y='0' width='880' height='206' fill='url(#lineage-grid)'></rect>
+
+      <!-- Track labels -->
+      <text x='18' y='23' class='svg-track-label' fill='#a03c22'>
+        TRACK A · 流程与卷材下料闭环（长阳标杆 → 跨行业产品）
+      </text>
+      <text x='18' y='121' class='svg-track-label' fill='#2d5f6e'>
+        TRACK B · 离散排程与求解器底座（标准引擎 → 自研内核 → 多求解器编排）
+      </text>
+
+      <!-- Track divider -->
+      <line
+        x1='18'
+        y1='103'
+        x2='862'
+        y2='103'
+        stroke='#c4b9ab'
+        stroke-width='0.9'
+        stroke-dasharray='3 4'></line>
+
+      <!-- Forward Arrow A: 01 -> 02 -->
+      <path
+        id='edge-01-02'
+        d='M 332 58 L 544 58'
+        fill='none'
+        stroke='#a03c22'
+        stroke-width='1.5'
+        marker-end='url(#arrow-rust)'></path>
+      <text x='438' y='51' text-anchor='middle' class='svg-edge-text' fill='#a03c22'>
+        抽象宽幅分切共性痛点 → 独立产品化
+      </text>
+      <circle r='3' fill='#a03c22' class='flow-dot flow-a'>
+        <animateMotion dur='3.4s' repeatCount='indefinite' path='M 332 58 L 544 58'></animateMotion>
+      </circle>
+
+      <!-- Feedback Arrow A: 02 -> 01 -->
+      <path
+        id='edge-02-01'
+        d='M 548 80 Q 438 96 332 80'
+        fill='none'
+        stroke='#2f6b53'
+        stroke-width='1.2'
+        stroke-dasharray='4 3'
+        marker-end='url(#arrow-ink)'></path>
+      <text x='438' y='96' text-anchor='middle' class='svg-edge-sub' fill='#2f6b53'>
+        1D 2.0 双引擎与幅宽探测反向回哺
+      </text>
+
+      <!-- Forward Arrow B: 03 -> 04 -->
+      <path
+        id='edge-03-04'
+        d='M 332 162 L 544 162'
+        fill='none'
+        stroke='#2d5f6e'
+        stroke-width='1.5'
+        marker-end='url(#arrow-teal)'></path>
+      <text x='438' y='154' text-anchor='middle' class='svg-edge-text' fill='#2d5f6e'>
+        单范式触顶 → 多求解器协同编排
+      </text>
+      <text x='438' y='176' text-anchor='middle' class='svg-edge-sub' fill='#4f5d5e'>
+        补齐全局 LP 理论上界 + 局部精确传播
+      </text>
+      <circle r='3' fill='#2d5f6e' class='flow-dot flow-b'>
+        <animateMotion dur='3.8s' repeatCount='indefinite' path='M 332 162 L 544 162'
+        ></animateMotion>
+      </circle>
+
+      <!-- Node 01 -->
+      <a href='#film-aps' class='lineage-node'>
+        <rect
+          x='18'
+          y='34'
+          width='312'
+          height='54'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#a03c22'
+          stroke-width='1.4'></rect>
+        <rect x='18' y='34' width='5' height='54' fill='#a03c22'></rect>
+        <text x='34' y='54' class='svg-node-num' fill='#a03c22'>01</text>
+        <text x='56' y='54' class='svg-node-title'>功能性薄膜全链路 APS</text>
+        <text x='34' y='74' class='svg-node-meta'>拉膜排产 · 扰动 V2 沙箱 · 宽幅分切闭环</text>
+      </a>
+
+      <!-- Node 02 -->
+      <a href='#cutplan' class='lineage-node'>
+        <rect
+          x='550'
+          y='34'
+          width='312'
+          height='54'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#192224'
+          stroke-width='1.2'></rect>
+        <rect x='550' y='34' width='5' height='54' fill='#b3741c'></rect>
+        <text x='566' y='54' class='svg-node-num' fill='#b3741c'>02</text>
+        <text x='588' y='54' class='svg-node-title'>CutPlan 跨行业智能排样</text>
+        <text x='566' y='74' class='svg-node-meta'>1D SDK · C++20 2D 避疵核 · 26 工具 MCP</text>
+      </a>
+
+      <!-- Node 03 -->
+      <a href='#timefold-bz' class='lineage-node'>
+        <rect
+          x='18'
+          y='136'
+          width='312'
+          height='54'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#2d5f6e'
+          stroke-width='1.4'></rect>
+        <rect x='18' y='136' width='5' height='54' fill='#2d5f6e'></rect>
+        <text x='34' y='156' class='svg-node-num' fill='#2d5f6e'>03</text>
+        <text x='56' y='156' class='svg-node-title'>标准 APS &amp; timefold-solver-bz</text>
+        <text x='34' y='176' class='svg-node-meta'>破高代码贪心 → 击穿社区版 1.33 五大硬墙</text>
+      </a>
+
+      <!-- Node 04 -->
+      <a href='#solver-plat' class='lineage-node'>
+        <rect
+          x='550'
+          y='136'
+          width='312'
+          height='54'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#2f6b53'
+          stroke-width='1.4'></rect>
+        <rect x='550' y='136' width='5' height='54' fill='#2f6b53'></rect>
+        <text x='566' y='156' class='svg-node-num' fill='#2f6b53'>04</text>
+        <text x='588' y='156' class='svg-node-title'>Solver-Plat 多求解器平台</text>
+        <text x='566' y='176' class='svg-node-meta'
+          >HiGHS + 快核 + CP-SAT + SDK &amp; Studio 1.0</text
+        >
+      </a>
+    </svg>
+  </div>
+</section>
+
+<style>
+  .lineage-shell {
+    margin: 1.5rem 0 2.5rem;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+  }
+  .lineage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid hsl(var(--border) / 0.75);
+    background: hsl(var(--muted) / 0.45);
+  }
+  .lineage-kicker {
+    font-family: var(--mono-font);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: hsl(var(--primary));
+  }
+  .lineage-hint {
+    font-size: 0.72rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .lineage-canvas {
+    overflow-x: auto;
+    padding: 0.25rem;
+  }
+  .lineage-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+  }
+  .svg-track-label {
+    font-family: var(--mono-font);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+  .svg-edge-text {
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .svg-edge-sub {
+    font-family: var(--mono-font);
+    font-size: 9.5px;
+  }
+  .svg-node-num {
+    font-family: var(--mono-font);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .svg-node-title {
+    fill: #192224;
+    font-family: var(--body-font);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .svg-node-meta {
+    fill: #4f5d5e;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+  }
+  .lineage-node rect:first-child {
+    transition:
+      fill 180ms ease,
+      stroke-width 180ms ease;
+  }
+  .lineage-node:hover rect:first-child {
+    fill: #f4efe5;
+    stroke-width: 2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-dot {
+      display: none;
+    }
+  }
+</style>

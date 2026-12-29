@@ -1,0 +1,505 @@
+---
+
+---
+
+<figure
+  class='plate-frame'
+  data-work-plate
+  data-active-mode='kernel-walls'
+  aria-label='项目三交互图解：自主内核 timefold-solver-bz 击穿社区版五大硬墙，以及标准 APS 离散引擎重构跃迁对比'
+>
+  <div class='plate-head'>
+    <div class='plate-meta'>
+      <span class='plate-code'>PLATE 03</span>
+      <span class='plate-name'>标准 APS 引擎重构 &amp; timefold-solver-bz 自主内核</span>
+    </div>
+    <div class='plate-tabs' role='tablist' aria-label='选择项目三视角'>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='true'
+        data-plate-tab='kernel-walls'
+        data-plate-note='针对 Timefold 1.33 社区版五大性能硬墙，独立打造 100% ABI 兼容源码级内核：DAG 同轨迹提速 98.5%、原地归因压至 7.5μs（-98.8%）。'
+      >
+        ① 自主内核破 5 大硬墙
+      </button>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='false'
+        data-plate-tab='standard-aps'
+        data-plate-note='重构公司标准离散 APS（19 约束 + 两阶段交期保护 + 万级滚动分解）：千单注塑 60s 准交 117 → 488（4.1×），动态规则提速 183×。'
+      >
+        ② 标准 APS 业务跃迁
+      </button>
+    </div>
+  </div>
+
+  <div class='plate-stage'>
+    <!-- MODE 1: Custom Kernel Breaking Timefold CE 1.33 5 Hard Walls -->
+    <div class='plate-view' data-plate-view='kernel-walls'>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 310'
+        role='img'
+        aria-label='Timefold 社区版 1.33 与自主内核 timefold-solver-bz 的底层架构与性能对比：全图环检改为增量拓扑、单线程升级确定性多线程、原地归因降至 7.5 微秒'
+      >
+        <defs>
+          <pattern id='p3-grid' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+        </defs>
+
+        <rect width='860' height='310' fill='#faf8f2'></rect>
+        <rect width='860' height='310' fill='url(#p3-grid)'></rect>
+
+        <text x='24' y='25' class='p-kicker' fill='#2d5f6e'>
+          KERNEL FORK · TIMEFOLD CE 1.33 五大底层硬墙 vs 100% ABI 兼容自主内核 timefold-solver-bz
+        </text>
+
+        <!-- LEFT COLUMN: Timefold CE 1.33 Bottlenecks -->
+        <rect
+          x='24'
+          y='42'
+          width='390'
+          height='232'
+          rx='2'
+          fill='#f4efe5'
+          stroke='#c4b9ab'
+          stroke-width='1.1'></rect>
+        <rect x='24' y='42' width='390' height='24' fill='#5a534a'></rect>
+        <text x='38' y='58' class='p-chip'>Timefold CE 1.33（社区版性能瓶颈）</text>
+
+        <!-- Row 1 Left: Full-graph DAG rebuild -->
+        <text x='38' y='88' class='p-label'>1. 动态图全量环检</text>
+        <text x='400' y='88' text-anchor='end' class='p-warn-b'>JFR CPU 43.9%</text>
+        <g transform='translate(46, 98)' class='p3-dag-storm'>
+          <line x1='24' y1='14' x2='86' y2='14' stroke='#a03c22' stroke-width='1.3'></line>
+          <line x1='86' y1='14' x2='152' y2='14' stroke='#a03c22' stroke-width='1.3'></line>
+          <line x1='152' y1='14' x2='218' y2='14' stroke='#a03c22' stroke-width='1.3'></line>
+          <line x1='24' y1='14' x2='86' y2='42' stroke='#a03c22' stroke-width='1.3'></line>
+          <line x1='86' y1='42' x2='152' y2='42' stroke='#a03c22' stroke-width='1.3'></line>
+          <line x1='152' y1='42' x2='218' y2='14' stroke='#a03c22' stroke-width='1.3'></line>
+          <circle cx='24' cy='14' r='7' fill='#a03c22'></circle>
+          <circle cx='86' cy='14' r='7' fill='#a03c22'></circle>
+          <circle cx='152' cy='14' r='7' fill='#a03c22'></circle>
+          <circle cx='218' cy='14' r='7' fill='#a03c22'></circle>
+          <circle cx='86' cy='42' r='7' fill='#a03c22'></circle>
+          <circle cx='152' cy='42' r='7' fill='#a03c22'></circle>
+          <text x='244' y='24' class='p-sub'>每次移动重扫</text>
+          <text x='244' y='40' class='p-sub'>整张工艺 DAG</text>
+        </g>
+
+        <line x1='38' y1='154' x2='400' y2='154' stroke='#d9cfc0'></line>
+
+        <!-- Row 2 Left: Single thread locked -->
+        <text x='38' y='174' class='p-label'>2. 锁死单线程局搜</text>
+        <text x='400' y='174' text-anchor='end' class='p-sub'>多核闲置</text>
+        <rect x='38' y='184' width='240' height='14' rx='1' fill='#8c857b'></rect>
+        <rect
+          x='38'
+          y='202'
+          width='240'
+          height='10'
+          rx='1'
+          fill='none'
+          stroke='#c4b9ab'
+          stroke-dasharray='3 2'></rect>
+        <text x='288' y='195' class='p-mono-s'>1 Thread Only</text>
+
+        <line x1='38' y1='222' x2='400' y2='222' stroke='#d9cfc0'></line>
+
+        <!-- Row 3 Left: Other 3 walls -->
+        <text x='38' y='242' class='p-sub'>3–5. 多级分数 LA 历史池失效 · 比较索引退化</text>
+        <text x='38' y='260' class='p-sub'>缺热同步桥 · 归因需全量复评（~625μs/次）</text>
+
+        <!-- Center arrow -->
+        <g transform='translate(418, 152)'>
+          <path d='M 0 0 L 20 0' stroke='#2d5f6e' stroke-width='2'></path>
+          <path d='M 15 -5 L 24 0 L 15 5 z' fill='#2d5f6e'></path>
+        </g>
+
+        <!-- RIGHT COLUMN: timefold-solver-bz Breakthroughs -->
+        <rect
+          x='446'
+          y='42'
+          width='390'
+          height='232'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#2d5f6e'
+          stroke-width='1.6'></rect>
+        <rect x='446' y='42' width='390' height='24' fill='#2d5f6e'></rect>
+        <text x='460' y='58' class='p-chip'>自研 timefold-solver-bz（源码级改造 · ABI 兼容）</text>
+
+        <!-- Row 1 Right: Incremental Topological Graph -->
+        <text x='460' y='88' class='p-label' fill='#2f6b53'>1. 增量动态拓扑图</text>
+        <text x='822' y='88' text-anchor='end' class='p-ok-label'>同轨迹 +98.5% · 3s +135%</text>
+        <g transform='translate(468, 98)'>
+          <line x1='24' y1='14' x2='86' y2='14' stroke='#c4b9ab' stroke-width='1.2'></line>
+          <line
+            x1='86'
+            y1='14'
+            x2='152'
+            y2='14'
+            stroke='#2f6b53'
+            stroke-width='2.2'
+            class='p3-inc-edge'></line>
+          <line x1='152' y1='14' x2='218' y2='14' stroke='#c4b9ab' stroke-width='1.2'></line>
+          <line x1='24' y1='14' x2='86' y2='42' stroke='#c4b9ab' stroke-width='1.2'></line>
+          <line x1='86' y1='42' x2='152' y2='42' stroke='#c4b9ab' stroke-width='1.2'></line>
+          <line x1='152' y1='42' x2='218' y2='14' stroke='#c4b9ab' stroke-width='1.2'></line>
+          <circle cx='24' cy='14' r='6.5' fill='#d9cfc0' stroke='#8c857b'></circle>
+          <circle cx='86' cy='14' r='7' fill='#2f6b53' class='p3-inc-node'></circle>
+          <circle cx='152' cy='14' r='7' fill='#2f6b53' class='p3-inc-node'></circle>
+          <circle cx='218' cy='14' r='6.5' fill='#d9cfc0' stroke='#8c857b'></circle>
+          <circle cx='86' cy='42' r='6.5' fill='#d9cfc0' stroke='#8c857b'></circle>
+          <circle cx='152' cy='42' r='6.5' fill='#d9cfc0' stroke='#8c857b'></circle>
+          <text x='244' y='24' class='p-ok-label'>仅增量重排</text>
+          <text x='244' y='40' class='p-sub'>受影响局部边</text>
+        </g>
+
+        <line x1='460' y1='154' x2='822' y2='154' stroke='#dfd5c7'></line>
+
+        <!-- Row 2 Right: Deterministic multi-thread local search -->
+        <text x='460' y='174' class='p-label' fill='#2d5f6e'>2. 确定性多线程局搜</text>
+        <text x='822' y='174' text-anchor='end' class='p-mono-s' fill='#2d5f6e'>锁步可复现</text>
+        <g transform='translate(460, 182)'>
+          <rect x='0' y='0' width='220' height='7' fill='#e5ddd0'></rect>
+          <rect x='0' y='0' width='70' height='7' fill='#2d5f6e' class='p3-lane p3-lane-1'></rect>
+          <rect x='0' y='10' width='220' height='7' fill='#e5ddd0'></rect>
+          <rect x='0' y='10' width='70' height='7' fill='#a03c22' class='p3-lane p3-lane-2'></rect>
+          <rect x='0' y='20' width='220' height='7' fill='#e5ddd0'></rect>
+          <rect x='0' y='20' width='70' height='7' fill='#2f6b53' class='p3-lane p3-lane-3'></rect>
+          <text x='232' y='18' class='p-mono-s'>并行 Move 评估</text>
+        </g>
+
+        <line x1='460' y1='222' x2='822' y2='222' stroke='#dfd5c7'></line>
+
+        <!-- Row 3 Right: In-place attribution & adaptive LA -->
+        <text x='460' y='242' class='p-label' fill='#a03c22'
+          >3–5. 原地归因 7.5μs（-98.8%）· 热同步直驱</text
+        >
+        <text x='460' y='260' class='p-sub'
+          >自适应 LA + 比较索引重构 + 零关闭税剖析 · 候选版排课 +24%–29%</text
+        >
+
+        <text x='24' y='296' class='p-foot'>
+          诚实边界：独立建 5 领域基准库；稳定版已完成交叉对照，候选版待空闲窗口收齐 5
+          领域完整门禁，生产暂保持默认官方社区版。
+        </text>
+      </svg>
+    </div>
+
+    <!-- MODE 2: Standard APS Refactoring Benchmark Leap -->
+    <div class='plate-view' data-plate-view='standard-aps' hidden>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 310'
+        role='img'
+        aria-label='标准 APS 离散引擎重构效果：千单注塑 60 秒预计准交由高代码贪心 117 单、基础 Timefold 375 单跃升至 483 至 488 单，Groovy 动态规则提速 183 倍'
+      >
+        <defs>
+          <pattern id='p3-grid2' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+        </defs>
+
+        <rect width='860' height='310' fill='#faf8f2'></rect>
+        <rect width='860' height='310' fill='url(#p3-grid2)'></rect>
+
+        <text x='24' y='25' class='p-kicker' fill='#a03c22'>
+          STANDARD DISCRETE APS · 19 约束 + 两阶段交期保护 + 万级滚动分解（注塑 / 电池车间）
+        </text>
+
+        <!-- Left Chart: 1,514-order injection molding on-time leap -->
+        <rect x='24' y='44' width='488' height='226' rx='2' fill='#faf8f2' stroke='#c4b9ab'></rect>
+        <text x='40' y='68' class='p-label'>千单注塑场景 · 60 秒预计准交单数（共 1,514 单）</text>
+
+        <!-- Bar 1: Old Greedy -->
+        <text x='40' y='105' class='p-sub'>原高代码贪心</text>
+        <rect x='158' y='92' width='324' height='22' fill='#e5ddd0'></rect>
+        <rect x='158' y='92' width='72' height='22' fill='#8c857b'></rect>
+        <text x='238' y='107' class='p-mono-b' fill='#4f5d5e'>117 单</text>
+
+        <!-- Bar 2: Baseline Timefold -->
+        <text x='40' y='151' class='p-sub'>基础 Timefold</text>
+        <rect x='158' y='138' width='324' height='22' fill='#e5ddd0'></rect>
+        <rect x='158' y='138' width='232' height='22' fill='#2d5f6e'></rect>
+        <text x='398' y='153' class='p-mono-b' fill='#2d5f6e'>375 单</text>
+
+        <!-- Bar 3: Refactored Standard Engine -->
+        <text x='40' y='197' class='p-label' fill='#a03c22'>我重构的标准引擎</text>
+        <rect x='158' y='184' width='324' height='26' fill='#e5ddd0'></rect>
+        <rect x='158' y='184' width='302' height='26' fill='#a03c22' class='p3-bar-grow'></rect>
+        <text x='310' y='201' text-anchor='middle' class='p-chip'
+          >483 – 488 单（4.1× · 换型 -36%）</text
+        >
+
+        <line x1='40' y1='228' x2='494' y2='228' stroke='#dfd5c7'></line>
+        <text x='40' y='250' class='p-ok-label'>
+          175 单实单达数学满额 118/118 · 万级合成工序滚动分解 45 秒完成
+        </text>
+
+        <!-- Right Card: Groovy Rule Compilation 183x + Battery Delivery -->
+        <g transform='translate(530, 44)'>
+          <rect
+            x='0'
+            y='0'
+            width='306'
+            height='132'
+            rx='2'
+            fill='#f4efe5'
+            stroke='#2d5f6e'
+            stroke-width='1.3'></rect>
+          <text x='16' y='24' class='p-kicker' fill='#2d5f6e'>DYNAMIC RULE ACCELERATION</text>
+          <text x='16' y='48' class='p-label'>Groovy 动态规则编译 + 属性缓存</text>
+          <text x='16' y='74' class='p-sub'>原脚本解释执行：59 步/秒</text>
+          <text x='16' y='100' class='p-metric' fill='#a03c22'>10,849 步/秒（183×）</text>
+          <text x='16' y='120' class='p-mono-s'>既保客户可配置规则，又不拖垮求解吞吐</text>
+
+          <rect x='0' y='146' width='306' height='80' rx='2' fill='#faf8f2' stroke='#c4b9ab'></rect>
+          <text x='16' y='170' class='p-label'>电池车间多策略排程交付</text>
+          <text x='16' y='191' class='p-sub'>强 BOM 父子串联 · 实时产能扣减</text>
+          <text x='16' y='210' class='p-mono-s'>正排 / 倒排 / 混排 / 紧急插单 / 超期补排</text>
+        </g>
+
+        <text x='24' y='296' class='p-foot'>
+          因果衔接：正是把标准引擎与业务建模优化推到极限后，才清晰暴露社区版 1.33
+          五大底层瓶颈，进而催生自主内核 timefold-solver-bz。
+        </text>
+      </svg>
+    </div>
+  </div>
+
+  <figcaption class='plate-foot'>
+    <span class='plate-dot' aria-hidden='true'></span>
+    <span data-plate-caption>
+      针对 Timefold 1.33 社区版五大性能硬墙，独立打造 100% ABI 兼容源码级内核：DAG 同轨迹提速
+      98.5%、原地归因压至 7.5μs（-98.8%）。
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .plate-frame {
+    margin: 0;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+  }
+  .plate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid hsl(var(--border) / 0.8);
+    background: hsl(var(--muted) / 0.42);
+  }
+  .plate-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+  .plate-code {
+    font-family: var(--mono-font);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: hsl(var(--primary));
+  }
+  .plate-name {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+  .plate-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .plate-tabs button {
+    padding: 0.28rem 0.62rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 2px;
+    background: hsl(var(--card));
+    color: hsl(var(--muted-foreground));
+    font-family: var(--body-font);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+  .plate-tabs button:hover {
+    color: hsl(var(--foreground));
+    border-color: hsl(var(--foreground));
+  }
+  .plate-tabs button[aria-selected='true'] {
+    background: hsl(var(--foreground));
+    border-color: hsl(var(--foreground));
+    color: hsl(var(--card));
+  }
+  .plate-stage {
+    overflow-x: auto;
+    padding: 0.25rem;
+  }
+  .plate-svg {
+    display: block;
+    width: 100%;
+    min-width: 650px;
+    height: auto;
+  }
+  .plate-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid hsl(var(--border) / 0.75);
+    background: hsl(var(--muted) / 0.25);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: hsl(var(--muted-foreground));
+  }
+  .plate-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: hsl(var(--primary));
+  }
+
+  /* SVG Typography */
+  .p-kicker {
+    font-family: var(--mono-font);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .p-label {
+    fill: #192224;
+    font-family: var(--body-font);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .p-sub {
+    fill: #4f5d5e;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+  }
+  .p-chip {
+    fill: #faf8f2;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+  .p-warn-b {
+    fill: #a03c22;
+    font-family: var(--mono-font);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .p-ok-label {
+    fill: #2f6b53;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .p-mono-s {
+    fill: #4f5d5e;
+    font-family: var(--mono-font);
+    font-size: 10px;
+  }
+  .p-mono-b {
+    font-family: var(--mono-font);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .p-metric {
+    font-family: var(--mono-font);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .p-foot {
+    fill: #4f5d5e;
+    font-family: var(--body-font);
+    font-size: 10px;
+  }
+
+  /* Plate 03 Motion */
+  @keyframes p3-storm {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes p3-slide {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(150px);
+    }
+  }
+  @keyframes p3-grow {
+    0% {
+      transform: scaleX(0.25);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  .p3-dag-storm {
+    animation: p3-storm 1.8s ease-in-out infinite;
+  }
+  .p3-inc-edge,
+  .p3-inc-node {
+    animation: p3-storm 2.4s ease-in-out infinite;
+  }
+  .p3-lane-1 {
+    animation: p3-slide 2.1s linear infinite;
+  }
+  .p3-lane-2 {
+    animation: p3-slide 2.1s linear infinite 0.7s;
+  }
+  .p3-lane-3 {
+    animation: p3-slide 2.1s linear infinite 1.4s;
+  }
+  .p3-bar-grow {
+    transform-origin: 158px 197px;
+    animation: p3-grow 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .plate-frame[data-in-view='false'] .p3-dag-storm,
+  .plate-frame[data-in-view='false'] .p3-inc-edge,
+  .plate-frame[data-in-view='false'] .p3-inc-node,
+  .plate-frame[data-in-view='false'] .p3-lane {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .p3-dag-storm,
+    .p3-inc-edge,
+    .p3-inc-node,
+    .p3-lane,
+    .p3-bar-grow {
+      animation: none;
+    }
+  }
+</style>

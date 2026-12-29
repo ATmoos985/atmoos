@@ -1,0 +1,627 @@
+---
+
+---
+
+<figure
+  class='plate-frame'
+  data-work-plate
+  data-active-mode='orchestration'
+  aria-label='项目四交互图解：Solver-Plat 多求解器异步黑板协同架构，以及 570 余轮消融逼近 LP 理论上界 542 单的收敛曲线'
+>
+  <div class='plate-head'>
+    <div class='plate-meta'>
+      <span class='plate-code'>PLATE 04</span>
+      <span class='plate-name'>Solver-Plat · 多求解器异步黑板与上界收敛</span>
+    </div>
+    <div class='plate-tabs' role='tablist' aria-label='选择项目四视角'>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='true'
+        data-plate-tab='orchestration'
+        data-plate-note='零侵入 6 模块物理隔离：无损 IR + 异步黑板 + D-UCB 统一编排 HiGHS、Timefold、自研零 GC 快核与纯 IR CP-SAT，对外提供 6 约束卡片 SDK 与零库 Studio 1.0。'
+      >
+        ① 异步黑板四引擎协同
+      </button>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='false'
+        data-plate-tab='convergence'
+        data-plate-note='大型注塑只读库 570+ 轮消融（零硬违约/零漂移）：千单重载 60s 达 508/542（93.7% LP 上限，超旧引擎 +18 单），峰值堆内存降 40%–55%。'
+      >
+        ② 570+ 轮逼近 LP 上界
+      </button>
+    </div>
+  </div>
+
+  <div class='plate-stage'>
+    <!-- MODE 1: Asynchronous Blackboard Multi-Solver Orchestration -->
+    <div class='plate-view' data-plate-view='orchestration'>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 326'
+        role='img'
+        aria-label='Solver-Plat 多求解器协同架构图：对外建模 SDK 经无损 IR 进入异步黑板，协同 HiGHS 线性大脑、Timefold 规则归因大脑、自研零 GC 快核与纯 IR CP-SAT，由纯 JDK 十层裁判校验后输出至 Studio 1.0'
+      >
+        <defs>
+          <pattern id='p4-grid' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+          <marker
+            id='p4-arr-r'
+            viewBox='0 0 10 10'
+            refX='8.5'
+            refY='5'
+            markerWidth='6'
+            markerHeight='6'
+            orient='auto'
+          >
+            <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#a03c22'></path>
+          </marker>
+          <marker
+            id='p4-arr-t'
+            viewBox='0 0 10 10'
+            refX='8.5'
+            refY='5'
+            markerWidth='6'
+            markerHeight='6'
+            orient='auto'
+          >
+            <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#2d5f6e'></path>
+          </marker>
+          <marker
+            id='p4-arr-g'
+            viewBox='0 0 10 10'
+            refX='8.5'
+            refY='5'
+            markerWidth='6'
+            markerHeight='6'
+            orient='auto'
+          >
+            <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#2f6b53'></path>
+          </marker>
+        </defs>
+
+        <rect width='860' height='326' fill='#faf8f2'></rect>
+        <rect width='860' height='326' fill='url(#p4-grid)'></rect>
+
+        <text x='24' y='24' class='p-kicker' fill='#2f6b53'>
+          MULTI-SOLVER ORCHESTRATION · 6 模块物理隔离 × 异步黑板 × 四大异构引擎协同
+        </text>
+
+        <!-- Top Layer: External SDK & Lossless IR -->
+        <rect
+          x='214'
+          y='38'
+          width='432'
+          height='34'
+          rx='2'
+          fill='#f4efe5'
+          stroke='#192224'
+          stroke-width='1.2'></rect>
+        <text x='430' y='59' text-anchor='middle' class='p-label'>
+          对外建模 SDK（6 大自描述约束卡片 + 中文回执）→ 无损 IR 契约
+        </text>
+        <line
+          x1='430'
+          y1='72'
+          x2='430'
+          y2='100'
+          stroke='#192224'
+          stroke-width='1.4'
+          marker-end='url(#p4-arr-t)'></line>
+
+        <!-- Knowledge Exchange Curved Tracks -->
+        <path
+          id='p4-tr-1'
+          d='M 254 114 Q 302 126 322 142'
+          fill='none'
+          stroke='#2f6b53'
+          stroke-width='1.5'
+          marker-end='url(#p4-arr-g)'></path>
+        <path
+          id='p4-tr-2'
+          d='M 606 114 Q 558 126 538 142'
+          fill='none'
+          stroke='#2d5f6e'
+          stroke-width='1.5'
+          marker-end='url(#p4-arr-t)'></path>
+        <path
+          id='p4-tr-3'
+          d='M 254 220 Q 302 208 322 192'
+          fill='none'
+          stroke='#a03c22'
+          stroke-width='1.6'
+          marker-end='url(#p4-arr-r)'></path>
+        <path
+          id='p4-tr-4'
+          d='M 606 220 Q 558 208 538 192'
+          fill='none'
+          stroke='#b3741c'
+          stroke-width='1.5'
+          marker-end='url(#p4-arr-r)'></path>
+
+        <!-- Animated Knowledge Packets Flowing into Blackboard -->
+        <circle r='3.5' fill='#2f6b53' class='p4-pkt'>
+          <animateMotion dur='2.6s' repeatCount='indefinite' path='M 254 114 Q 302 126 322 142'
+          ></animateMotion>
+        </circle>
+        <circle r='3.5' fill='#2d5f6e' class='p4-pkt'>
+          <animateMotion
+            dur='3.0s'
+            begin='0.4s'
+            repeatCount='indefinite'
+            path='M 606 114 Q 558 126 538 142'></animateMotion>
+        </circle>
+        <circle r='3.5' fill='#a03c22' class='p4-pkt'>
+          <animateMotion
+            dur='2.0s'
+            begin='0.2s'
+            repeatCount='indefinite'
+            path='M 254 220 Q 302 208 322 192'></animateMotion>
+        </circle>
+        <circle r='3.5' fill='#b3741c' class='p4-pkt'>
+          <animateMotion
+            dur='2.8s'
+            begin='0.9s'
+            repeatCount='indefinite'
+            path='M 606 220 Q 558 208 538 192'></animateMotion>
+        </circle>
+
+        <!-- Center Hub: Async Blackboard + MAP-Elites + D-UCB -->
+        <rect
+          x='324'
+          y='104'
+          width='212'
+          height='124'
+          rx='3'
+          fill='#192224'
+          stroke='#a03c22'
+          stroke-width='1.8'
+          class='p4-hub'></rect>
+        <text x='430' y='128' text-anchor='middle' class='p-kicker' fill='#e6b09c'
+          >ATOMIC BLACKBOARD</text
+        >
+        <text x='430' y='150' text-anchor='middle' class='p-hub-title'>异步知识黑板</text>
+        <line x1='346' y1='162' x2='514' y2='162' stroke='#3d4c4f'></line>
+        <text x='430' y='182' text-anchor='middle' class='p-hub-sub'>MAP-Elites 多样性精英池</text>
+        <text x='430' y='200' text-anchor='middle' class='p-hub-sub'>D-UCB 算子动态仲裁</text>
+        <text x='430' y='218' text-anchor='middle' class='p-hub-sub'>纯 JDK 十层裁判（零漂移）</text
+        >
+
+        <!-- Node 1 (Top-Left): HiGHS / GLOP Linear Brain -->
+        <g transform='translate(24, 86)'>
+          <rect
+            x='0'
+            y='0'
+            width='228'
+            height='68'
+            rx='2'
+            fill='#faf8f2'
+            stroke='#2f6b53'
+            stroke-width='1.5'></rect>
+          <rect x='0' y='0' width='5' height='68' fill='#2f6b53'></rect>
+          <text x='15' y='21' class='p-label' fill='#2f6b53'>HiGHS / GLOP 线性大脑</text>
+          <text x='15' y='40' class='p-sub'>提取严格 LP 上界 (542) 与影子价</text>
+          <text x='15' y='57' class='p-mono-s'>前期 LP 2.75s → 0.26s（7–10.6×）</text>
+        </g>
+
+        <!-- Node 2 (Top-Right): Timefold Rule Attribution Brain -->
+        <g transform='translate(608, 86)'>
+          <rect
+            x='0'
+            y='0'
+            width='228'
+            height='68'
+            rx='2'
+            fill='#faf8f2'
+            stroke='#2d5f6e'
+            stroke-width='1.5'></rect>
+          <rect x='0' y='0' width='5' height='68' fill='#2d5f6e'></rect>
+          <text x='15' y='21' class='p-label' fill='#2d5f6e'>Timefold 规则归因大脑</text>
+          <text x='15' y='40' class='p-sub'>复杂业务规则热桥 &amp; 冲突诊断</text>
+          <text x='15' y='57' class='p-mono-s'>零侵入承接存量业务约束体系</text>
+        </g>
+
+        <!-- Node 3 (Bottom-Left): Zero-GC FastKernel -->
+        <g transform='translate(24, 180)'>
+          <rect
+            x='0'
+            y='0'
+            width='228'
+            height='68'
+            rx='2'
+            fill='#faf8f2'
+            stroke='#a03c22'
+            stroke-width='1.6'></rect>
+          <rect x='0' y='0' width='5' height='68' fill='#a03c22'></rect>
+          <text x='15' y='21' class='p-label' fill='#a03c22'>自研零 GC 扁平数组快核</text>
+          <text x='15' y='40' class='p-sub'>高速探索邻域，规避对象流开销</text>
+          <text x='15' y='57' class='p-mono-s'>&gt;6 万精确评估/秒 · 堆内存 -40%–55%</text>
+        </g>
+
+        <!-- Node 4 (Bottom-Right): Pure-IR OR-Tools CP-SAT -->
+        <g transform='translate(608, 180)'>
+          <rect
+            x='0'
+            y='0'
+            width='228'
+            height='68'
+            rx='2'
+            fill='#faf8f2'
+            stroke='#b3741c'
+            stroke-width='1.5'></rect>
+          <rect x='0' y='0' width='5' height='68' fill='#b3741c'></rect>
+          <text x='15' y='21' class='p-label' fill='#8c5812'>纯 IR 化 OR-Tools CP-SAT</text>
+          <text x='15' y='40' class='p-sub'>局部瓶颈冲突精确传播修复</text>
+          <text x='15' y='57' class='p-mono-s'>建模超时 10/11 → 0/20（-65%–89%）</text>
+        </g>
+
+        <!-- Bottom Delivery Output: Studio 1.0 -->
+        <line
+          x1='430'
+          y1='228'
+          x2='430'
+          y2='256'
+          stroke='#2f6b53'
+          stroke-width='1.6'
+          marker-end='url(#p4-arr-g)'></line>
+        <rect
+          x='176'
+          y='260'
+          width='508'
+          height='36'
+          rx='2'
+          fill='#f4efe5'
+          stroke='#2f6b53'
+          stroke-width='1.3'></rect>
+        <text x='430' y='282' text-anchor='middle' class='p-ok-label'>
+          交付落地：零数据库一体 JAR 工作台 Studio 1.0 · 713+ 后端 &amp; 265 前端测试全绿
+        </text>
+
+        <text x='24' y='316' class='p-foot'>
+          核心价值：单一求解器无法兼顾“全局数学上界、复杂业务归因、高频邻域探索与局部精确修复”，异步黑板把四者优势合于一体。
+        </text>
+      </svg>
+    </div>
+
+    <!-- MODE 2: 570+ Rounds Convergence to LP Upper Bound -->
+    <div class='plate-view' data-plate-view='convergence' hidden>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 326'
+        role='img'
+        aria-label='Solver-Plat 在 570 余轮大型注塑只读库消融实验中的收敛曲线：60 秒达到 508 单，逼近 HiGHS LP 证得的 542 单理论上限 93.7%，超过旧引擎 18 单'
+      >
+        <defs>
+          <pattern id='p4-grid2' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+        </defs>
+
+        <rect width='860' height='326' fill='#faf8f2'></rect>
+        <rect width='860' height='326' fill='url(#p4-grid2)'></rect>
+
+        <text x='24' y='24' class='p-kicker' fill='#a03c22'>
+          EMPIRICAL ABLATION · 大型注塑只读库 570+ 轮消融收敛（零硬违约 · 零裁判漂移）
+        </text>
+
+        <!-- Main Scientific Plot -->
+        <g transform='translate(68, 48)'>
+          <rect x='0' y='0' width='512' height='220' fill='#faf8f2' stroke='#c4b9ab'></rect>
+
+          <!-- Y-axis ticks (380 to 560) -->
+          <line
+            x1='0'
+            y1='22'
+            x2='512'
+            y2='22'
+            stroke='#2f6b53'
+            stroke-width='1.5'
+            stroke-dasharray='6 4'></line>
+          <text x='-8' y='26' text-anchor='end' class='p-mono-b' fill='#2f6b53'>542</text>
+          <text x='504' y='16' text-anchor='end' class='p-ok-label'
+            >HiGHS LP 严格理论上限 = 542 单</text
+          >
+
+          <line x1='0' y1='76' x2='512' y2='76' stroke='#e5ddd0'></line>
+          <text x='-8' y='80' text-anchor='end' class='p-mono-s'>500</text>
+
+          <line x1='0' y1='140' x2='512' y2='140' stroke='#e5ddd0'></line>
+          <text x='-8' y='144' text-anchor='end' class='p-mono-s'>450</text>
+
+          <line x1='0' y1='204' x2='512' y2='204' stroke='#e5ddd0'></line>
+          <text x='-8' y='208' text-anchor='end' class='p-mono-s'>400</text>
+
+          <!-- X-axis vertical guides (0s, 30s, 60s) -->
+          <line x1='256' y1='0' x2='256' y2='220' stroke='#dfd5c7' stroke-dasharray='3 3'></line>
+          <text x='0' y='236' class='p-mono-s'>0s</text>
+          <text x='246' y='236' class='p-mono-s'>30s</text>
+          <text x='492' y='236' class='p-mono-s'>60s</text>
+
+          <!-- Baseline Old Engine Curve (reaches ~490 at 60s) -->
+          <path
+            d='M 6 206 C 72 178, 165 138, 256 108 C 345 96, 425 91, 502 89'
+            fill='none'
+            stroke='#7b746b'
+            stroke-width='1.8'
+            stroke-dasharray='5 4'></path>
+          <circle cx='502' cy='89' r='3.5' fill='#7b746b'></circle>
+          <text x='496' y='108' text-anchor='end' class='p-sub'>旧引擎 60s（~490 单）</text>
+
+          <!-- Solver-Plat Animated Convergence Curve (30s=506, 60s=508) -->
+          <path
+            d='M 6 196 C 48 118, 128 78, 256 68 C 340 66, 420 65, 502 65'
+            fill='none'
+            stroke='#a03c22'
+            stroke-width='2.6'
+            class='p4-curve'></path>
+
+          <!-- Milestone Points -->
+          <circle cx='256' cy='68' r='4.5' fill='#a03c22'></circle>
+          <rect x='172' y='38' width='120' height='22' rx='2' fill='#faf8f2' stroke='#a03c22'
+          ></rect>
+          <text x='232' y='53' text-anchor='middle' class='p-mono-b' fill='#a03c22'
+            >30s: 506 单</text
+          >
+
+          <circle cx='502' cy='65' r='5' fill='#a03c22'></circle>
+          <rect x='352' y='38' width='154' height='22' rx='2' fill='#a03c22'></rect>
+          <text x='429' y='53' text-anchor='middle' class='p-chip'>60s: 508 (93.7% 上限)</text>
+
+          <!-- Delta bracket (+18 orders over legacy) -->
+          <line x1='502' y1='69' x2='502' y2='86' stroke='#2f6b53' stroke-width='2'></line>
+          <text x='490' y='82' text-anchor='end' class='p-ok-label'>超旧引擎 +18 单</text>
+        </g>
+
+        <!-- Right Metric Summary Cards -->
+        <g transform='translate(600, 48)'>
+          <rect x='0' y='0' width='236' height='220' fill='#f4efe5' stroke='#c4b9ab'></rect>
+          <text x='14' y='24' class='p-kicker' fill='#2d5f6e'>VERIFIED SCORECARD</text>
+          <line x1='14' y1='34' x2='222' y2='34' stroke='#d9cfc0'></line>
+
+          <text x='14' y='56' class='p-sub'>合批场景逼近上界 / 空档</text>
+          <text x='14' y='76' class='p-metric' fill='#2f6b53'>96.3% · -42.7%</text>
+
+          <text x='14' y='105' class='p-sub'>60 秒峰值堆内存</text>
+          <text x='14' y='125' class='p-metric' fill='#a03c22'>2.4 → 0.64–1.1 GB</text>
+
+          <text x='14' y='154' class='p-sub'>自动化验证与架构守卫</text>
+          <text x='14' y='173' class='p-label'>713+ 后端 · 265 前端全绿</text>
+
+          <rect x='14' y='186' width='208' height='22' rx='2' fill='#faf8f2' stroke='#b3741c'
+          ></rect>
+          <text x='118' y='201' text-anchor='middle' class='p-warn-b'
+            >发布边界：灰度隔离（HOLD）</text
+          >
+        </g>
+
+        <text x='24' y='312' class='p-foot'>
+          上线纪律：实测数据全部来自只读真库配对消融；当前严格保持灰度隔离，待热搜索内核封版与跨引擎非劣门禁全部达标后放行。
+        </text>
+      </svg>
+    </div>
+  </div>
+
+  <figcaption class='plate-foot'>
+    <span class='plate-dot' aria-hidden='true'></span>
+    <span data-plate-caption>
+      零侵入 6 模块物理隔离：无损 IR + 异步黑板 + D-UCB 统一编排 HiGHS、Timefold、自研零 GC 快核与纯
+      IR CP-SAT，对外提供 6 约束卡片 SDK 与零库 Studio 1.0。
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .plate-frame {
+    margin: 0;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+  }
+  .plate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid hsl(var(--border) / 0.8);
+    background: hsl(var(--muted) / 0.42);
+  }
+  .plate-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+  .plate-code {
+    font-family: var(--mono-font);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: hsl(var(--primary));
+  }
+  .plate-name {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+  .plate-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .plate-tabs button {
+    padding: 0.28rem 0.62rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 2px;
+    background: hsl(var(--card));
+    color: hsl(var(--muted-foreground));
+    font-family: var(--body-font);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+  .plate-tabs button:hover {
+    color: hsl(var(--foreground));
+    border-color: hsl(var(--foreground));
+  }
+  .plate-tabs button[aria-selected='true'] {
+    background: hsl(var(--foreground));
+    border-color: hsl(var(--foreground));
+    color: hsl(var(--card));
+  }
+  .plate-stage {
+    overflow-x: auto;
+    padding: 0.25rem;
+  }
+  .plate-svg {
+    display: block;
+    width: 100%;
+    min-width: 650px;
+    height: auto;
+  }
+  .plate-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid hsl(var(--border) / 0.75);
+    background: hsl(var(--muted) / 0.25);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: hsl(var(--muted-foreground));
+  }
+  .plate-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: hsl(var(--primary));
+  }
+
+  /* SVG Typography */
+  .p-kicker {
+    font-family: var(--mono-font);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .p-label {
+    fill: #192224;
+    font-family: var(--body-font);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .p-sub {
+    fill: #4f5d5e;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+  }
+  .p-chip {
+    fill: #faf8f2;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+  .p-hub-title {
+    fill: #faf8f2;
+    font-family: var(--body-font);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .p-hub-sub {
+    fill: #d9cfc0;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+  }
+  .p-ok-label {
+    fill: #2f6b53;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .p-warn-b {
+    fill: #8c5812;
+    font-family: var(--body-font);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .p-mono-s {
+    fill: #4f5d5e;
+    font-family: var(--mono-font);
+    font-size: 10px;
+  }
+  .p-mono-b {
+    font-family: var(--mono-font);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .p-metric {
+    font-family: var(--mono-font);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .p-foot {
+    fill: #4f5d5e;
+    font-family: var(--body-font);
+    font-size: 10px;
+  }
+
+  /* Plate 04 Motion */
+  @keyframes p4-hub-breath {
+    0%,
+    100% {
+      stroke-width: 1.5;
+    }
+    50% {
+      stroke-width: 2.5;
+    }
+  }
+  @keyframes p4-draw {
+    0% {
+      stroke-dashoffset: 620;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .p4-hub {
+    animation: p4-hub-breath 3s ease-in-out infinite;
+  }
+  .p4-curve {
+    stroke-dasharray: 620;
+    animation: p4-draw 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .plate-frame[data-in-view='false'] .p4-hub {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .p4-hub,
+    .p4-curve {
+      animation: none;
+    }
+    .p4-curve {
+      stroke-dasharray: none;
+    }
+    .p4-pkt {
+      display: none;
+    }
+  }
+</style>

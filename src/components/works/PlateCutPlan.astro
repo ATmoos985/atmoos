@@ -1,0 +1,808 @@
+---
+
+---
+
+<figure
+  class='plate-frame'
+  data-work-plate
+  data-active-mode='nesting-2d'
+  aria-label='项目二交互图解：CutPlan C++20 异形避疵排样与激光刀路、1D 到 2D 联动采购反推及 26 工具 MCP 403 安全隔离'
+>
+  <div class='plate-head'>
+    <div class='plate-meta'>
+      <span class='plate-code'>PLATE 02</span>
+      <span class='plate-name'>CutPlan · 1D/2D 排样核与 AI 协作底座</span>
+    </div>
+    <div class='plate-tabs' role='tablist' aria-label='选择项目二视角'>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='true'
+        data-plate-tab='nesting-2d'
+        data-plate-note='从零编写 C++20 2D/异形核：自动避让随机疵点禁区，按“先内孔、后外框”生成防飞料 CAM 激光刀路，610mm 避疵由近 10s 压至 2.7–3.6s。'
+      >
+        ① C++20 避疵 &amp; CAM 刀路
+      </button>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='false'
+        data-plate-tab='relay-1d2d'
+        data-plate-note='打通“余料复用 → 整卷 1D 分切 → 2D 裁切 → 净采购反推”：光学膜离线对照 1D 利用率 69.8% → 97.1%，新增采购卷由 5 支减至 2 支。'
+      >
+        ② 1D→2D 联排反推采购
+      </button>
+      <button
+        type='button'
+        role='tab'
+        aria-selected='false'
+        data-plate-tab='mcp-guard'
+        data-plate-note='落地 26 工具工业 MCP Server：服务端 HTTP 403 硬拦截直扣实物库存，确保“AI 生成草案 → 工作台深链人工确认 → 台账核销”安全闭环。'
+      >
+        ③ 工业 MCP 403 闭环
+      </button>
+    </div>
+  </div>
+
+  <div class='plate-stage'>
+    <!-- MODE 1: C++20 2D Irregular Nesting, Defect Avoidance & CAM Path -->
+    <div class='plate-view' data-plate-view='nesting-2d'>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 310'
+        role='img'
+        aria-label='C++20 CutKernel 二维异形避疵排样与先内孔后外框激光刀路动画'
+      >
+        <defs>
+          <pattern id='p2-grid' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+          <pattern
+            id='p2-defect'
+            width='8'
+            height='8'
+            patternUnits='userSpaceOnUse'
+            patternTransform='rotate(-45)'
+          >
+            <line x1='0' y1='0' x2='0' y2='8' stroke='#b3741c' stroke-width='2.2' opacity='0.55'
+            ></line>
+          </pattern>
+        </defs>
+
+        <rect width='860' height='310' fill='#faf8f2'></rect>
+        <rect width='860' height='310' fill='url(#p2-grid)'></rect>
+
+        <text x='24' y='25' class='p-kicker' fill='#a03c22'>
+          C++20 CUTKERNEL · CLIPPER2 / NFP 避疵排样 × 先内孔后外框防飞料 CAM 刀路
+        </text>
+
+        <!-- Millimeter Coordinate Ruler Top & Left -->
+        <g transform='translate(52, 46)'>
+          <line x1='0' y1='0' x2='540' y2='0' stroke='#4f5d5e' stroke-width='1'></line>
+          <text x='0' y='-6' class='p-mono-s'>0mm</text>
+          <text x='180' y='-6' class='p-mono-s'>600mm</text>
+          <text x='360' y='-6' class='p-mono-s'>1200mm</text>
+          <text x='504' y='-6' class='p-mono-s'>1800mm</text>
+
+          <!-- Sheet substrate -->
+          <rect
+            x='0'
+            y='6'
+            width='540'
+            height='216'
+            fill='#f4efe5'
+            stroke='#192224'
+            stroke-width='1.4'></rect>
+
+          <!-- Defect Zone 1 (Ochre hatched exclusion) -->
+          <polygon
+            points='178,34 228,28 242,68 194,76'
+            fill='url(#p2-defect)'
+            stroke='#b3741c'
+            stroke-width='1.4'
+            stroke-dasharray='3 2'></polygon>
+          <text x='210' y='56' text-anchor='middle' class='p-warn-b'>疵点禁区</text>
+
+          <!-- Defect Zone 2 -->
+          <polygon
+            points='384,142 432,136 446,174 396,184'
+            fill='url(#p2-defect)'
+            stroke='#b3741c'
+            stroke-width='1.4'
+            stroke-dasharray='3 2'></polygon>
+          <text x='415' y='164' text-anchor='middle' class='p-warn-b'>疵点禁区</text>
+
+          <!-- Nested Part A (with inner cutout hole! CAM cuts inner hole FIRST) -->
+          <g class='p2-part p2-part-a'>
+            <path
+              d='M 14 20 L 154 20 L 168 62 L 154 128 L 14 128 Z'
+              fill='#2d5f6e'
+              fill-opacity='0.2'
+              stroke='#2d5f6e'
+              stroke-width='1.6'></path>
+            <!-- Inner hole -->
+            <rect
+              x='52'
+              y='50'
+              width='62'
+              height='44'
+              rx='4'
+              fill='#faf8f2'
+              stroke='#a03c22'
+              stroke-width='1.5'
+              stroke-dasharray='4 2'></rect>
+            <text x='83' y='76' text-anchor='middle' class='p-kicker' fill='#a03c22'
+              >① 先切内孔</text
+            >
+            <text x='84' y='118' text-anchor='middle' class='p-sub'>② 后切外框防飞料</text>
+          </g>
+
+          <!-- Nested Part B (L-shape hugging Defect 1 cleanly) -->
+          <g class='p2-part p2-part-b'>
+            <path
+              d='M 176 84 L 260 84 L 260 22 L 348 22 L 348 134 L 176 134 Z'
+              fill='#2f6b53'
+              fill-opacity='0.2'
+              stroke='#2f6b53'
+              stroke-width='1.6'></path>
+            <text x='272' y='114' text-anchor='middle' class='p-ok-label'>NFP 贴合避疵</text>
+          </g>
+
+          <!-- Nested Part C (Shared-edge pair bottom left) -->
+          <g class='p2-part p2-part-c'>
+            <polygon
+              points='14,140 166,140 144,210 14,210'
+              fill='#2d5f6e'
+              fill-opacity='0.22'
+              stroke='#2d5f6e'
+              stroke-width='1.4'></polygon>
+            <polygon
+              points='168,140 318,140 318,210 146,210'
+              fill='#a03c22'
+              fill-opacity='0.18'
+              stroke='#a03c22'
+              stroke-width='1.4'></polygon>
+            <!-- Highlighted shared edge deduplication -->
+            <line x1='167' y1='140' x2='145' y2='210' stroke='#a03c22' stroke-width='2.6'></line>
+            <text x='232' y='180' text-anchor='middle' class='p-kicker' fill='#a03c22'
+              >共边去重一刀切</text
+            >
+          </g>
+
+          <!-- Nested Part D (Right side curved/irregular) -->
+          <g class='p2-part p2-part-d'>
+            <path
+              d='M 360 22 L 524 22 L 524 126 L 360 126 Z'
+              fill='#2d5f6e'
+              fill-opacity='0.18'
+              stroke='#2d5f6e'
+              stroke-width='1.4'></path>
+            <circle
+              cx='442'
+              cy='74'
+              r='22'
+              fill='#faf8f2'
+              stroke='#a03c22'
+              stroke-width='1.4'
+              stroke-dasharray='3 2'></circle>
+            <text x='442' y='78' text-anchor='middle' class='p-mono-s' fill='#a03c22'>内孔</text>
+            <polygon
+              points='458,136 524,136 524,210 444,210'
+              fill='#2f6b53'
+              fill-opacity='0.22'
+              stroke='#2f6b53'
+              stroke-width='1.4'></polygon>
+            <text x='488' y='178' text-anchor='middle' class='p-mono-s'>异形件</text>
+          </g>
+
+          <!-- Animated Laser Head traversing inner hole first -> outer frame -->
+          <path
+            id='p2-laser-track'
+            d='M 52 50 L 114 50 L 114 94 L 52 94 L 52 50 L 14 20 L 154 20 L 168 62 L 154 128 L 14 128 L 14 20'
+            fill='none'
+            stroke='#a03c22'
+            stroke-width='1.6'
+            stroke-dasharray='4 3'
+            opacity='0.7'></path>
+          <circle r='4.5' fill='#a03c22' class='p2-laser-dot'>
+            <animateMotion
+              dur='6.2s'
+              repeatCount='indefinite'
+              path='M 52 50 L 114 50 L 114 94 L 52 94 L 52 50 L 14 20 L 154 20 L 168 62 L 154 128 L 14 128 L 14 20'
+            ></animateMotion>
+          </circle>
+        </g>
+
+        <!-- Right Telemetry Column -->
+        <g transform='translate(612, 52)'>
+          <rect
+            x='0'
+            y='0'
+            width='224'
+            height='216'
+            fill='#faf8f2'
+            stroke='#c4b9ab'
+            stroke-width='1'></rect>
+          <text x='14' y='24' class='p-kicker' fill='#2d5f6e'>KERNEL BENCHMARKS</text>
+          <line x1='14' y1='34' x2='210' y2='34' stroke='#dfd5c7'></line>
+
+          <text x='14' y='56' class='p-sub'>异形套料利用率</text>
+          <text x='14' y='76' class='p-metric' fill='#a03c22'>84.7% – 96.0%</text>
+
+          <text x='14' y='104' class='p-sub'>610mm 避疵耗时</text>
+          <text x='14' y='124' class='p-metric' fill='#2f6b53'>10s → 2.7–3.6s</text>
+
+          <text x='14' y='152' class='p-sub'>万件直刀速度 / 内存</text>
+          <text x='14' y='172' class='p-metric' fill='#192224'>5.8× · -94.3%</text>
+
+          <text x='14' y='198' class='p-mono-s'>覆盖：直刀 · 正交 · 带孔异形</text>
+        </g>
+
+        <text x='24' y='296' class='p-foot'>
+          我的贡献：从零编写 C++20 CutKernel，反超多组主流开源求解器，并补齐长卷步进续切与激光防飞料
+          CAM 工艺。
+        </text>
+      </svg>
+    </div>
+
+    <!-- MODE 2: 1D -> 2D Relay & Net Purchase Back-Calculation -->
+    <div class='plate-view' data-plate-view='relay-1d2d' hidden>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 310'
+        role='img'
+        aria-label='CutPlan 余料复用、整卷 1D 分切与 2D 裁切联排流程：利用率从 69.8% 提至 97.1%，新增采购由 5 支减至 2 支'
+      >
+        <defs>
+          <pattern id='p2-grid2' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+          <marker
+            id='p2-arr'
+            viewBox='0 0 10 10'
+            refX='8.5'
+            refY='5'
+            markerWidth='6'
+            markerHeight='6'
+            orient='auto'
+          >
+            <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#a03c22'></path>
+          </marker>
+        </defs>
+
+        <rect width='860' height='310' fill='#faf8f2'></rect>
+        <rect width='860' height='310' fill='url(#p2-grid2)'></rect>
+
+        <text x='24' y='25' class='p-kicker' fill='#a03c22'>
+          1D → 2D UNIFIED RELAY · 余料优先消化 × 整卷联排 × 净采购反推（零依赖 1D SDK）
+        </text>
+
+        <!-- Pipeline Stage 1: Inventory Pool -->
+        <g transform='translate(24, 54)'>
+          <rect
+            x='0'
+            y='0'
+            width='196'
+            height='152'
+            rx='2'
+            fill='#f4efe5'
+            stroke='#2f6b53'
+            stroke-width='1.4'></rect>
+          <text x='14' y='24' class='p-label' fill='#2f6b53'>① 优先消耗余料</text>
+          <rect x='14' y='38' width='168' height='26' fill='#2f6b53' opacity='0.85'></rect>
+          <text x='98' y='55' text-anchor='middle' class='p-chip'>零头余料卷 #R1 · 100% 消化</text>
+          <rect x='14' y='72' width='140' height='24' fill='#2f6b53' opacity='0.72'></rect>
+          <text x='84' y='88' text-anchor='middle' class='p-chip'>零头余料卷 #R2</text>
+          <text x='14' y='122' class='p-sub'>账实合一余料台账</text>
+          <text x='14' y='138' class='p-mono-s'>3 轮 27/27 台账平衡</text>
+        </g>
+
+        <path d='M 220 130 L 258 130' stroke='#a03c22' stroke-width='1.6' marker-end='url(#p2-arr)'
+        ></path>
+        <circle r='3.2' fill='#a03c22' class='p2-flow-dot'>
+          <animateMotion dur='2.4s' repeatCount='indefinite' path='M 220 130 L 258 130'
+          ></animateMotion>
+        </circle>
+
+        <!-- Pipeline Stage 2: 1D Slitting Dual Engine -->
+        <g transform='translate(262, 54)'>
+          <rect
+            x='0'
+            y='0'
+            width='242'
+            height='152'
+            rx='2'
+            fill='#faf8f2'
+            stroke='#a03c22'
+            stroke-width='1.5'></rect>
+          <text x='14' y='24' class='p-label' fill='#a03c22'>② 1D 双引擎分卷</text>
+          <text x='14' y='41' class='p-mono-s'>OR-Tools + HiGHS · 开放栈 -54%</text>
+
+          <!-- Utilization comparison bars -->
+          <text x='14' y='69' class='p-sub'>传统拆解</text>
+          <rect x='76' y='57' width='148' height='16' fill='#e5ddd0'></rect>
+          <rect x='76' y='57' width='103' height='16' fill='#8c857b'></rect>
+          <text x='184' y='69' class='p-mono-s'>69.8%</text>
+
+          <text x='14' y='101' class='p-label' fill='#a03c22'>CutPlan</text>
+          <rect x='76' y='89' width='148' height='16' fill='#e5ddd0'></rect>
+          <rect x='76' y='89' width='144' height='16' fill='#a03c22' class='p2-bar-grow'></rect>
+          <text x='148' y='101' text-anchor='middle' class='p-chip'>97.1% 利用率</text>
+
+          <text x='14' y='136' class='p-ok-label'>换刀降 17%–25% · 条序协同</text>
+        </g>
+
+        <path d='M 504 130 L 542 130' stroke='#a03c22' stroke-width='1.6' marker-end='url(#p2-arr)'
+        ></path>
+        <circle r='3.2' fill='#a03c22' class='p2-flow-dot'>
+          <animateMotion dur='2.4s' begin='0.8s' repeatCount='indefinite' path='M 504 130 L 542 130'
+          ></animateMotion>
+        </circle>
+
+        <!-- Pipeline Stage 3: 2D Nesting & Net Purchase Reduction -->
+        <g transform='translate(546, 54)'>
+          <rect
+            x='0'
+            y='0'
+            width='290'
+            height='152'
+            rx='2'
+            fill='#faf8f2'
+            stroke='#2d5f6e'
+            stroke-width='1.5'></rect>
+          <text x='14' y='24' class='p-label' fill='#2d5f6e'>③ 2D 裁切 &amp; 净采购反推</text>
+
+          <!-- 5 rolls -> 2 rolls visual -->
+          <text x='14' y='54' class='p-sub'>原需新增采购母卷（5 支）</text>
+          <g transform='translate(14, 62)'>
+            <rect x='0' y='0' width='44' height='22' rx='11' fill='#2d5f6e'></rect>
+            <rect x='50' y='0' width='44' height='22' rx='11' fill='#2d5f6e'></rect>
+            <rect
+              x='100'
+              y='0'
+              width='44'
+              height='22'
+              rx='11'
+              fill='#d9cfc0'
+              stroke='#a03c22'
+              stroke-dasharray='3 2'></rect>
+            <rect
+              x='150'
+              y='0'
+              width='44'
+              height='22'
+              rx='11'
+              fill='#d9cfc0'
+              stroke='#a03c22'
+              stroke-dasharray='3 2'></rect>
+            <rect
+              x='200'
+              y='0'
+              width='44'
+              height='22'
+              rx='11'
+              fill='#d9cfc0'
+              stroke='#a03c22'
+              stroke-dasharray='3 2'></rect>
+            <line x1='102' y1='20' x2='242' y2='2' stroke='#a03c22' stroke-width='1.6'></line>
+          </g>
+          <text x='14' y='108' class='p-metric' fill='#a03c22'>5 支 → 2 支（省 3 支整卷）</text>
+          <text x='14' y='134' class='p-sub'>光学膜 1D→2D 离线对照案例实测</text>
+        </g>
+
+        <!-- Feedback line to Project 01 -->
+        <rect x='24' y='224' width='812' height='46' rx='2' fill='#f4efe5' stroke='#c4b9ab'></rect>
+        <text x='40' y='251' class='p-label' fill='#2f6b53'> 零依赖 SDK 架构价值： </text>
+        <text x='176' y='251' class='p-sub'>
+          1D 核心抽离为无框架依赖 SDK，既支撑 CutPlan
+          独立售卖部署，也已反向回哺升级项目一（薄膜全链路 APS）生产分切模块。
+        </text>
+
+        <text x='24' y='294' class='p-foot'>
+          口径说明：车规功能膜模板完成 3 轮 27/27 全链路台账平衡演练；69.8% → 97.1% 与 5 → 2
+          支为光学膜离线对照案例数据。
+        </text>
+      </svg>
+    </div>
+
+    <!-- MODE 3: Industrial AI/MCP Server + 403 Safety Guard -->
+    <div class='plate-view' data-plate-view='mcp-guard' hidden>
+      <svg
+        class='plate-svg'
+        viewBox='0 0 860 310'
+        role='img'
+        aria-label='CutPlan 工业 AI 协作安全架构：26 工具 MCP Server 生成草案，服务端 HTTP 403 拦截直扣库存，交由人工工作台确认核销'
+      >
+        <defs>
+          <pattern id='p2-grid3' width='20' height='20' patternUnits='userSpaceOnUse'>
+            <path
+              d='M 20 0 L 0 0 0 20'
+              fill='none'
+              stroke='#dfd5c7'
+              stroke-width='0.6'
+              opacity='0.6'></path>
+          </pattern>
+          <marker
+            id='p2-arr-g'
+            viewBox='0 0 10 10'
+            refX='8.5'
+            refY='5'
+            markerWidth='6'
+            markerHeight='6'
+            orient='auto'
+          >
+            <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#2f6b53'></path>
+          </marker>
+          <marker
+            id='p2-arr-i'
+            viewBox='0 0 10 10'
+            refX='8.5'
+            refY='5'
+            markerWidth='6'
+            markerHeight='6'
+            orient='auto'
+          >
+            <path d='M 1 1.5 L 9 5 L 1 8.5 z' fill='#192224'></path>
+          </marker>
+        </defs>
+
+        <rect width='860' height='310' fill='#faf8f2'></rect>
+        <rect width='860' height='310' fill='url(#p2-grid3)'></rect>
+
+        <text x='24' y='25' class='p-kicker' fill='#a03c22'>
+          INDUSTRIAL AI / MCP SAFETY · 26 工具 MCP Server × 服务端 HTTP 403 硬隔离 × 人审确认闭环
+        </text>
+
+        <!-- Step 1: Natural Language / Agent -->
+        <rect
+          x='24'
+          y='96'
+          width='146'
+          height='92'
+          rx='2'
+          fill='#f4efe5'
+          stroke='#2d5f6e'
+          stroke-width='1.4'></rect>
+        <text x='97' y='124' text-anchor='middle' class='p-label'>AI Agent / 助手</text>
+        <text x='97' y='145' text-anchor='middle' class='p-sub'>排样试算 · 方案对比</text>
+        <text x='97' y='165' text-anchor='middle' class='p-mono-s'>受限 Token 鉴权</text>
+
+        <path
+          d='M 170 142 L 210 142'
+          stroke='#192224'
+          stroke-width='1.5'
+          marker-end='url(#p2-arr-i)'></path>
+
+        <!-- Step 2: 26-Tool MCP Server -->
+        <rect
+          x='214'
+          y='74'
+          width='188'
+          height='136'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#192224'
+          stroke-width='1.5'></rect>
+        <rect x='214' y='74' width='188' height='24' fill='#192224'></rect>
+        <text x='308' y='90' text-anchor='middle' class='p-chip'>CutPlan MCP Server</text>
+        <text x='228' y='120' class='p-label'>26 个结构化工业工具</text>
+        <text x='228' y='140' class='p-sub'>• 只读库存 / 订单 / 工艺查询</text>
+        <text x='228' y='158' class='p-sub'>• 1D / 2D 试排与方案对比</text>
+        <text x='228' y='176' class='p-sub'>• 生成持久化预测草案 + 深链</text>
+        <text x='228' y='196' class='p-mono-s' fill='#a03c22'>全链路审计日志 · 非受信任标注</text>
+
+        <!-- Blocked Direct Path (Top) -->
+        <path d='M 402 108 L 626 108' stroke='#a03c22' stroke-width='1.6' stroke-dasharray='5 4'
+        ></path>
+        <g transform='translate(476, 86)' class='p2-shield-pulse'>
+          <rect x='0' y='0' width='124' height='44' rx='2' fill='#a03c22'></rect>
+          <text x='62' y='19' text-anchor='middle' class='p-chip'>HTTP 403 硬拦截</text>
+          <text x='62' y='35' text-anchor='middle' class='p-chip-sub'>严禁 AI 直扣实物库存</text>
+        </g>
+
+        <!-- Physical Inventory Box (Protected) -->
+        <rect
+          x='634'
+          y='74'
+          width='202'
+          height='68'
+          rx='2'
+          fill='#f4efe5'
+          stroke='#a03c22'
+          stroke-width='1.4'></rect>
+        <text x='735' y='100' text-anchor='middle' class='p-label'>实物库存 &amp; MES 过账</text>
+        <text x='735' y='121' text-anchor='middle' class='p-sub'>仅允许人审确认后的正式写入</text>
+
+        <!-- Approved Safe Path (Bottom) -->
+        <path
+          d='M 402 174 L 460 174 L 460 222 L 626 222'
+          fill='none'
+          stroke='#2f6b53'
+          stroke-width='2'
+          marker-end='url(#p2-arr-g)'></path>
+        <circle r='3.8' fill='#2f6b53' class='p2-safe-dot'>
+          <animateMotion
+            dur='3.2s'
+            repeatCount='indefinite'
+            path='M 402 174 L 460 174 L 460 222 L 626 222'></animateMotion>
+        </circle>
+
+        <rect
+          x='478'
+          y='196'
+          width='128'
+          height='46'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#2f6b53'
+          stroke-width='1.3'></rect>
+        <text x='542' y='216' text-anchor='middle' class='p-ok-label'>附带工作台深链</text>
+        <text x='542' y='233' text-anchor='middle' class='p-sub'>预测方案草案</text>
+
+        <!-- Human Approval Workbench -->
+        <rect
+          x='634'
+          y='184'
+          width='202'
+          height='74'
+          rx='2'
+          fill='#faf8f2'
+          stroke='#2f6b53'
+          stroke-width='1.6'></rect>
+        <text x='735' y='209' text-anchor='middle' class='p-label' fill='#2f6b53'
+          >人工工作台核对确认</text
+        >
+        <text x='735' y='228' text-anchor='middle' class='p-sub'>直观检查套料图 &amp; 刀路</text>
+        <text x='735' y='246' text-anchor='middle' class='p-mono-s'>确认后再执行扣库 / 下发</text>
+
+        <!-- Upward arrow from Human Approval to Inventory -->
+        <path
+          d='M 735 184 L 735 148'
+          stroke='#2f6b53'
+          stroke-width='1.8'
+          marker-end='url(#p2-arr-g)'></path>
+
+        <text x='24' y='292' class='p-foot'>
+          设计原则：AI
+          负责降低排样试算与对比门槛，但实物库存与生产过账必须由服务端权限做硬隔离，绝不依赖提示词口头约束。
+        </text>
+      </svg>
+    </div>
+  </div>
+
+  <figcaption class='plate-foot'>
+    <span class='plate-dot' aria-hidden='true'></span>
+    <span data-plate-caption>
+      从零编写 C++20 2D/异形核：自动避让随机疵点禁区，按“先内孔、后外框”生成防飞料 CAM
+      激光刀路，610mm 避疵由近 10s 压至 2.7–3.6s。
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .plate-frame {
+    margin: 0;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+  }
+  .plate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid hsl(var(--border) / 0.8);
+    background: hsl(var(--muted) / 0.42);
+  }
+  .plate-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+  .plate-code {
+    font-family: var(--mono-font);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: hsl(var(--primary));
+  }
+  .plate-name {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+  .plate-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .plate-tabs button {
+    padding: 0.28rem 0.62rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 2px;
+    background: hsl(var(--card));
+    color: hsl(var(--muted-foreground));
+    font-family: var(--body-font);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+  .plate-tabs button:hover {
+    color: hsl(var(--foreground));
+    border-color: hsl(var(--foreground));
+  }
+  .plate-tabs button[aria-selected='true'] {
+    background: hsl(var(--foreground));
+    border-color: hsl(var(--foreground));
+    color: hsl(var(--card));
+  }
+  .plate-stage {
+    overflow-x: auto;
+    padding: 0.25rem;
+  }
+  .plate-svg {
+    display: block;
+    width: 100%;
+    min-width: 650px;
+    height: auto;
+  }
+  .plate-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid hsl(var(--border) / 0.75);
+    background: hsl(var(--muted) / 0.25);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: hsl(var(--muted-foreground));
+  }
+  .plate-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: hsl(var(--primary));
+  }
+
+  /* SVG Typography */
+  .p-kicker {
+    font-family: var(--mono-font);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .p-label {
+    fill: #192224;
+    font-family: var(--body-font);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .p-sub {
+    fill: #4f5d5e;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+  }
+  .p-chip {
+    fill: #faf8f2;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+  .p-chip-sub {
+    fill: #f4efe5;
+    font-family: var(--mono-font);
+    font-size: 9px;
+  }
+  .p-warn-b {
+    fill: #8c5812;
+    font-family: var(--body-font);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .p-ok-label {
+    fill: #2f6b53;
+    font-family: var(--body-font);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .p-mono-s {
+    fill: #4f5d5e;
+    font-family: var(--mono-font);
+    font-size: 10px;
+  }
+  .p-metric {
+    font-family: var(--mono-font);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .p-foot {
+    fill: #4f5d5e;
+    font-family: var(--body-font);
+    font-size: 10px;
+  }
+
+  /* Plate 02 Motion */
+  @keyframes p2-settle-a {
+    0% {
+      transform: translate(-10px, -6px);
+      opacity: 0.55;
+    }
+    100% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+  }
+  @keyframes p2-settle-b {
+    0% {
+      transform: translate(14px, -8px);
+      opacity: 0.55;
+    }
+    100% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+  }
+  @keyframes p2-bar {
+    0% {
+      transform: scaleX(0.35);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes p2-shield {
+    0%,
+    100% {
+      opacity: 0.92;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .p2-part-a {
+    animation: p2-settle-a 0.9s ease-out both;
+  }
+  .p2-part-b {
+    animation: p2-settle-b 1.1s ease-out both;
+  }
+  .p2-bar-grow {
+    transform-origin: 76px 97px;
+    animation: p2-bar 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .p2-shield-pulse {
+    animation: p2-shield 2s ease-in-out infinite;
+  }
+  .plate-frame[data-in-view='false'] .p2-shield-pulse {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .p2-part-a,
+    .p2-part-b,
+    .p2-bar-grow,
+    .p2-shield-pulse {
+      animation: none;
+    }
+    .p2-laser-dot,
+    .p2-flow-dot,
+    .p2-safe-dot {
+      display: none;
+    }
+  }
+</style>
