@@ -3,7 +3,8 @@ import type { Config, IntegrationUserConfig, ThemeUserConfig } from 'astro-pure/
 export const theme: ThemeUserConfig = {
   title: 'Atmoos',
   author: 'TSA',
-  description: 'TSA 的个人简历、博客与教程，记录学习、实践和个人思考。',
+  description:
+    'TSA 的个人简历与项目，专注运筹优化、约束求解器内核、工业排程（APS）与 AI Agent 工程。',
   favicon: '/favicon/favicon-32x32.png',
   socialCard: '/favicon/android-chrome-512x512.png',
   locale: {
@@ -30,9 +31,7 @@ export const theme: ThemeUserConfig = {
   header: {
     menu: [
       { title: 'CV', link: '/' },
-      { title: '博客', link: '/blog' },
-      { title: '项目', link: '/works' },
-      { title: '教程', link: '/tutorials' }
+      { title: '项目', link: '/works' }
     ]
   },
 
@@ -40,10 +39,7 @@ export const theme: ThemeUserConfig = {
     year: `© ${new Date().getFullYear()} `,
     links: [],
     credits: false,
-    social: [
-      { icon: 'github', label: 'GitHub', href: 'https://github.com/ATmoos985' },
-      { icon: 'rss', label: '博客 RSS', href: '/blog/rss.xml' }
-    ]
+    social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/ATmoos985' }]
   },
 
   content: {
